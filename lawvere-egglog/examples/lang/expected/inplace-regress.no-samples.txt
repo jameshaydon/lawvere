@@ -1,0 +1,47 @@
+Local.compare: proved (round 1, _ ms)
+Local.compare-after: proved (round 1, _ ms)
+Sb.own-ok: proved (round 3, _ ms)
+H.same-ok: proved (round 2, _ ms)
+H.C-same: not proved (the search saturated, _ ms)
+H.diff-ok: proved (round 2, _ ms)
+H.C-diff: not proved (the search saturated, _ ms)
+H.in-ok: proved (round 2, _ ms)
+H.C-in: not proved (the search saturated, _ ms); it follows with H.C-same, H.C-diff, not proved
+Hc.id-ok: proved (round 3, _ ms)
+Hc.C-id: not proved (the search saturated, _ ms)
+Hc.pair-ok: proved (round 3, _ ms)
+Hc.C-pair: not proved (the search saturated, _ ms)
+Sd.own-ok: proved (round 4, _ ms)
+Sd.own2-ok: proved (round 4, _ ms)
+Sd.C-own2: not proved (the search saturated, _ ms)
+H.at-ok: proved (round 2, _ ms)
+H.C-at: not proved (the search saturated, _ ms)
+H.at2-ok: proved (round 2, _ ms)
+H.C-at2: not proved (the search saturated, _ ms); it follows with H.C-same, H.C-diff, H.C-in, Hc.C-id, Hc.C-pair, Sd.C-own2, H.C-at, not proved
+H.in2-ok: proved (round 2, _ ms)
+H.C-in2: not proved (the search saturated, _ ms); it follows with H.C-same, H.C-diff, H.C-in, Hc.C-id, Hc.C-pair, Sd.C-own2, H.C-at, H.C-at2, not proved
+Ff.C-unit: not proved (the search saturated, _ ms)
+Sf.own-ok: proved (round 3, _ ms)
+Sf.C-own: not proved (the search saturated, _ ms)
+H.f-at-ok: proved (round 2, _ ms)
+H.C-f-at: not proved (the search saturated, _ ms); it follows with H.C-same, H.C-diff, H.C-in, Hc.C-id, Hc.C-pair, Sd.C-own2, H.C-at, H.C-at2, H.C-in2, Ff.C-unit, Sf.C-own, not proved
+H.f-in-ok: proved (round 2, _ ms)
+H.C-f-in: not proved (the search saturated, _ ms); it follows with H.C-same, H.C-diff, H.C-in, Hc.C-id, Hc.C-pair, Sd.C-own2, H.C-at, H.C-at2, H.C-in2, Ff.C-unit, Sf.C-own, H.C-f-at, not proved
+Fwd.identity: proved (round 1, _ ms)
+Fwd.C-legs: not proved (the search saturated, _ ms); not emitted before it: an ill-typed rule (an argument of D.Fwd.k, in (D.Fwd.k o-X (Wk p s-p)): s-p would contain itself): (rewrite (Wk p (D.Fwd.k o-X s-p)) (D.Fwd.k o-X (Wk p s-p)) :ruleset ev :name "wk-D.Fwd.k"); an ill-typed rule (an argument of R.Fwd.k, in (R.Fwd.k g o-X (Wk p s-p)): s-p would contain itself): (rewrite (Wk p (R.Fwd.k g o-X s-p)) (R.Fwd.k g o-X (Wk p s-p)) :ruleset ev :name "wk-R.Fwd.k"); an ill-typed rule (an argument of D.Fwd.k, in (D.Fwd.k o-X (At s-p env)): s-p would contain itself): (rewrite (App (R.Fwd.k g o-X s-p) (Pair env v)) (App (D.Fwd.k o-X (At s-p env)) v) :ruleset ev :name "run-D.Fwd.k"); an ill-typed rule (a diagram is matched with an edge through s-p, which is not asked to be an arrow of the base): (rule ((= t__ (App s-p v)) (Ty s-p (Lim (Dia.2.0-1 (Bool) (Bool) (D.Fwd.k o-X s-p))) o-X)) ((union t__ (App s-p v))) :ru
+bad-imp: not admitted (the cone over Eimp, (edge a b false.): not proved, the search saturated, _ ms)
+Imp.ignore: not admitted: it uses bad-imp, which is not admitted
+Imp.implicit: not run: it uses Imp.ignore, which is not admitted
+Imp.C-implicit: not run: it uses Imp.ignore, which is not admitted
+Late.before: proved (round 2, _ ms)
+Late.C-before: not proved (the search saturated, _ ms); not emitted before it: an ill-typed rule (an argument of D.Fwd.k, in (D.Fwd.k o-X (Wk p s-p)): s-p would contain itself): (rewrite (Wk p (D.Fwd.k o-X s-p)) (D.Fwd.k o-X (Wk p s-p)) :ruleset ev :name "wk-D.Fwd.k"); an ill-typed rule (an argument of R.Fwd.k, in (R.Fwd.k g o-X (Wk p s-p)): s-p would contain itself): (rewrite (Wk p (R.Fwd.k g o-X s-p)) (R.Fwd.k g o-X (Wk p s-p)) :ruleset ev :name "wk-R.Fwd.k"); an ill-typed rule (an argument of D.Fwd.k, in (D.Fwd.k o-X (At s-p env)): s-p would contain itself): (rewrite (App (R.Fwd.k g o-X s-p) (Pair env v)) (App (D.Fwd.k o-X (At s-p env)) v) :ruleset ev :name "run-D.Fwd.k"); an ill-typed rule (a diagram is matched with an edge through s-p, which is not asked to be an arrow of the base): (rule ((= t__ (App s-p v)) (Ty s-p (Lim (Dia.2.0-1 (Bool) (Bool) (D.Fwd.k o-X s-p))) o-X)) ((union t__ (App s-p v))) :ru
+Late.after: proved (round 2, _ ms)
+Fut.before: not run: the type of a symbol of Fut uses Fut.bad, which is not yet admitted
+Fut.bad: not admitted (the cone over Eimp, (edge a b false.): not proved, the search saturated, _ ms)
+Fut.after: not run: it uses Fut.bad, which is not admitted
+Good.before: proved (round 2, _ ms)
+Good.after: proved (round 2, _ ms)
+Good.C-after: not proved (the search saturated, _ ms); not emitted before it: an ill-typed rule (an argument of D.Fwd.k, in (D.Fwd.k o-X (Wk p s-p)): s-p would contain itself): (rewrite (Wk p (D.Fwd.k o-X s-p)) (D.Fwd.k o-X (Wk p s-p)) :ruleset ev :name "wk-D.Fwd.k"); an ill-typed rule (an argument of R.Fwd.k, in (R.Fwd.k g o-X (Wk p s-p)): s-p would contain itself): (rewrite (Wk p (R.Fwd.k g o-X s-p)) (R.Fwd.k g o-X (Wk p s-p)) :ruleset ev :name "wk-R.Fwd.k"); an ill-typed rule (an argument of D.Fwd.k, in (D.Fwd.k o-X (At s-p env)): s-p would contain itself): (rewrite (App (R.Fwd.k g o-X s-p) (Pair env v)) (App (D.Fwd.k o-X (At s-p env)) v) :ruleset ev :name "run-D.Fwd.k"); an ill-typed rule (a diagram is matched with an edge through s-p, which is not asked to be an arrow of the base): (rule ((= t__ (App s-p v)) (Ty s-p (Lim (Dia.2.0-1 (Bool) (Bool) (D.Fwd.k o-X s-p))) o-X)) ((union t__ (App s-p v))) :ru; an ill-typed rule (an argument of D.Fut.ignore, in (D.Fut.ignore (Wk p s-p)): s-p would contain itself): (rewrite (Wk p (D.Fut.ignore s-p)) (D.Fut.ignore (Wk p s-p)) :ruleset ev :name "wk-D.Fut.ignore"); an ill-typed rule (an argument of R.Fut.ignore, in (R.Fut.ignore g (Wk p s-p)): s-p would contain itself): (rewrite (Wk p (R.Fut.ignore g s-p)) (R.Fut.ignore g (Wk p s-p)) :ruleset ev :name "wk-R.Fut.ignore"); an ill-typed rule (an argument of D.Fut.ignore, in (D.Fut.ignore (At s-p env)): s-p would contain itself): (rewrite (App (R.Fut.ignore g s-p) (Pair env v)) (App (D.Fut.ignore (At s-p env)) v) :ruleset ev :name "run-D.Fut.ignore; an ill-typed rule (an argument of D.Good.ignore, in (D.Good.ignore (Wk p s-p)): s-p would contain itself): (rewrite (Wk p (D.Good.ignore s-p)) (D.Good.ignore (Wk p s-p)) :ruleset ev :name "wk-D.Good.ignore"); an ill-typed rule (an argument of R.Good.ignore, in (R.Good.ignore g (Wk p s-p)): s-p would contain itself): (rewrite (Wk p (R.Good.ignore g s-p)) (R.Good.ignore g (Wk p s-p)) :ruleset ev :name "wk-R.Good.ignore"); an ill-typed rule (an argument of D.Good.ignore, in (D.Good.ignore (At s-p env)): s-p would contain itself): (rewrite (App (R.Good.ignore g s-p) (Pair env v)) (App (D.Good.ignore (At s-p env)) v) :ruleset ev :name "run-D.Good.ign; an ill-typed rule (a diagram is matched with an edge through s-p, which is not asked to be an arrow of the base): (rule ((= t__ (App (D.Good.ignore s-p) v)) (Ty s-p (Lim (Dia.2.0-1 (Bool) (Bool) (D.Good.good s-p))) (One))) ((union t__; an ill-typed rule (an argument of D.Good.good, in (D.Good.good (Wk p s-p)): s-p would contain itself): (rewrite (Wk p (D.Good.good s-p)) (D.Good.good (Wk p s-p)) :ruleset ev :name "wk-D.Good.good"); an ill-typed rule (an argument of R.Good.good, in (R.Good.good g (Wk p s-p)): s-p would contain itself): (rewrite (Wk p (R.Good.good g s-p)) (R.Good.good g (Wk p s-p)) :ruleset ev :name "wk-R.Good.good"); an ill-typed rule (an argument of D.Good.good, in (D.Good.good (At s-p env)): s-p would contain itself): (rewrite (App (R.Good.good g s-p) (Pair env v)) (App (D.Good.good (At s-p env)) v) :ruleset ev :name "run-D.Good.good"); an ill-typed rule (a diagram is matched with an edge through s-p, which is not asked to be an arrow of the base): (rule ((= t__ (App (D.Good.ignore s-p) v)) (Ty s-p (Lim (Dia.2.0-1 (Bool) (Bool) (D.Good.good s-p))) (One))) ((union t__
+GoodDebt.before: not run: the type of a symbol of GoodDebt uses GoodDebt.okd, which is not yet admitted
+GoodDebt.okd: admitted (owes the cone over Etrue, (edge a b true.): round 1, _ ms)
+GoodDebt.after: proved (round 2, _ ms)

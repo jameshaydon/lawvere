@@ -1,0 +1,10 @@
+H1.capture-ok: proved (round 3, _ ms)
+H1.C-capture: refuted by a sample: at (false. (record)), left (false. (record)), right (true. (record))
+Boxes.inplace-ok: proved (round 3, _ ms)
+Boxes.C-inplace: refuted by a sample: at 5, left 5, right 10
+H.moved-ok: proved (round 2, _ ms)
+H.C-moved: refuted by a sample: at (record (a (false. (record))) (b (false. (record)))), left (false. (record)), right (true. (record))
+H2.image-ok: proved (round 2, _ ms)
+H2.C-image: refuted by a sample: at (record (a (false. (record))) (b (false. (record)))), left (false. (record)), right (true. (record))
+H3.inner-ok: proved (round 3, _ ms)
+H3.C-inner: refuted by a sample: at (record (a (record (l (false. (record))) (r (true. (record))))) (b (record (l (false. (record))) (r (true. (record)))))), left (false. (record)), right (true. (record))

@@ -1,0 +1,1 @@
+examples/lang/formal/refused/ends.lw:13:44: error in theorem bad, at (at Free gen):

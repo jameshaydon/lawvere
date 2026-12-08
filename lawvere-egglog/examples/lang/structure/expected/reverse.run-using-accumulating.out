@@ -1,0 +1,12 @@
+; through arev-rev and the projection accumulating, each proved by lawvere prove in this run
+(m (record (1 (gen 3)) (2 (m (record (1 (gen 2)) (2 (m (record (1 (gen 1)) (2 (e (record)))))))))))
+; laws at models, tested on samples: this is testing, not proof
+; not tested, its source has no samples: the law assoc of Seq at Op
+; not tested, its source has no samples: the law unitL of Seq at Op
+; not tested, its source has no samples: the law unitR of Seq at Op
+; not tested, its source has no samples: the law assoc of Seq at Cayley
+; not tested, its source has no samples: the law unitL of Seq at Cayley
+; not tested, its source has no samples: the law unitR of Seq at Cayley
+; holds on 1 samples: the law assoc of Seq at Cons
+; holds on 1 samples: the law unitL of Seq at Cons
+; holds on 1 samples: the law unitR of Seq at Cons

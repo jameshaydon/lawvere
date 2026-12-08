@@ -1,0 +1,6 @@
+lenC-indep: proved (round 4, by induction on .w: cons round 4, nil round 4, _ ms); it gives no rule: its right side has a variable its left side does not
+untag-indep: proved (round 5, _ ms); it gives no rule: its right side has a variable its left side does not
+len-tag-indep: proved (round 5, by induction on .w: cons round 5, nil round 4, _ ms); it gives no rule: its right side has a variable its left side does not
+Ring.mul-zero-both: proved (round 3, _ ms); it gives no rule from right to left
+untag-indep-wrong: not proved (the search saturated; induction on .w: cons not proved, the search saturated, _ ms)
+lenC-wrong: not proved (the search saturated; induction on .w: cons not proved, the search saturated, _ ms)

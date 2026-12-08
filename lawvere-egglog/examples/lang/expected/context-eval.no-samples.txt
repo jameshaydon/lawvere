@@ -1,0 +1,5 @@
+Arith.map-by-fold: proved (round 7, by induction on .2: cons round 7, nil round 3, _ ms)
+Arith.add-total-by-fold: proved (round 2, _ ms)
+Arith.above-nil: proved (round 3, _ ms)
+Arith.C-above-is-id: not proved (the search saturated; induction on .xs: cons not proved, the search saturated, _ ms); not emitted before it: the definition l153 of Arith: the numeral 1 of the host has no rules
+Arith.C-add-total-is-id: not proved (the search saturated; induction on the source: cons not proved, the search saturated, _ ms); not emitted before it: the definition l153 of Arith: the numeral 1 of the host has no rules

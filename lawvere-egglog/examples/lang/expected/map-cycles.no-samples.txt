@@ -1,0 +1,10 @@
+not-twice: proved (round 3, _ ms)
+xor-true: proved (round 4, _ ms)
+xor-self: proved (round 4, _ ms)
+xor-twice: proved (round 7, _ ms)
+flip-twice: proved (round 6, by induction on .2: cons round 6, nil round 4, _ ms)
+map-not-twice: proved (round 3, by induction on the source: cons round 3, nil round 3, _ ms)
+flip-once-wrong: not proved (the search saturated; induction on .2: cons not proved, the search saturated, _ ms)
+flip-thrice-wrong: not proved (the search saturated; induction on .2: cons not proved, the bound of 12 rounds was reached, _ ms); it follows with flip-once-wrong, not proved
+map-not-wrong: not proved (the search saturated; induction on the source: cons not proved, the search saturated, _ ms)
+map-not-thrice-wrong: not proved (the search saturated; induction on the source: cons not proved, the search saturated, _ ms); it follows with flip-once-wrong, flip-thrice-wrong, map-not-wrong, not proved

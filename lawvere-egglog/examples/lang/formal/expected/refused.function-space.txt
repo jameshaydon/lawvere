@@ -1,0 +1,1 @@
+examples/lang/formal/refused/function-space.lw:2:27: error in functor F, at (=> id id):

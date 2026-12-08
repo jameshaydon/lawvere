@@ -1,0 +1,3 @@
+Base.append-nil: proved (round 5, by induction on the source: cons round 4, nil round 5, _ ms)
+Base.append-assoc: proved (round 5, by induction on .l.l: cons round 5, nil round 5, _ ms)
+Base.append-swapped: refuted by a sample: at (record (l (cons (record (head 5) (tail (cons (record (head 5) (tail (nil (record))))))))) (r (cons (record (head 5) (tail (cons (record (head 0) (tail (nil (record)))))))))), left (cons (record (head 5) (tail (cons (record (head 0) (tail (cons (record (head 5) (tail (cons (record (head 5) (tail (nil (record)))))))))))))), right (cons (record (head 5) (tail (cons (record (head 5) (tail (cons (record (head 5) (tail (cons (record (head 0) (tail (nil (record))))))))))))))

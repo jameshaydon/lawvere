@@ -1,0 +1,4 @@
+Op: admitted (owes assoc: round 3; unitL: round 3; unitR: round 3, _ ms)
+op-op: proved (owes e: round 2; m: round 5; gen: round 2, _ ms)
+op-op-is-op: not proved (e: round 1; m: not proved, the search saturated, _ ms)
+rev-rev: proved (round 4, _ ms)

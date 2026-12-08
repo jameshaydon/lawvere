@@ -1,0 +1,7 @@
+zero-plus: proved (round 4, _ ms)
+plus-zero: proved (round 4, by induction on the source: succ round 4, zero round 3, _ ms)
+plus-succ: proved (round 4, by induction on .l: succ round 4, zero round 3, _ ms)
+plus-comm: proved (round 3, by induction on .l: succ round 3, zero round 3, _ ms)
+plus-assoc: proved (round 4, by induction on .l.l: succ round 4, zero round 4, _ ms)
+plus-is-left: not proved (the search saturated; induction on .l: zero not proved, the search saturated; induction on .r: succ not proved, the search saturated, _ ms)
+succ-is-id: not proved (the search saturated; induction on the source: zero not proved, the search saturated, _ ms)

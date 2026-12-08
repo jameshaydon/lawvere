@@ -1,0 +1,1 @@
+examples/lang/formal/refused/model-named-id.lw:3:1: error in model id:

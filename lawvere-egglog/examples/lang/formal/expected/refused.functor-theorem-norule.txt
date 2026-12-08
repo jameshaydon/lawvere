@@ -1,0 +1,1 @@
+examples/lang/formal/refused/functor-theorem-norule.lw:4:1: error in theorem cancel:

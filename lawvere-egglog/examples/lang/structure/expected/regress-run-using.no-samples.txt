@@ -1,0 +1,2 @@
+S.swapped: not proved (the search saturated, _ ms)
+S.selected: proved (round 1, _ ms)

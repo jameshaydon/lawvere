@@ -1,0 +1,2 @@
+singleton: admitted (owes its specification: round 2, _ ms)
+singleton-is-gen: proved (round 1, _ ms)

@@ -1,0 +1,1 @@
+examples/lang/formal/refused/functor-named-as-sketch.lw:12:1: error in functor Seq:

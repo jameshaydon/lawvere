@@ -1,0 +1,2 @@
+S.same-square: proved (round 2, _ ms); it gives no rule: its right side has a variable its left side does not
+S.selected: refuted by a sample: at (false. (record)), left (true. (record)), right (false. (record))

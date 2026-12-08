@@ -1,0 +1,8 @@
+Op: admitted (owes assoc: round 3; unitL: round 3; unitR: round 3, _ ms)
+rev-is-identity: not proved (the search saturated, _ ms)
+append-commutes: not proved (the search saturated, _ ms)
+op-op-is-op: not proved (e: round 1; m: not proved, the search saturated, _ ms)
+through-it: not admitted: it uses op-op-is-op, which is not proved
+Dup: not admitted (assoc: not proved, the search saturated, _ ms)
+dup-lift: not admitted: it uses Dup, which is not admitted
+uses-dup: not run: it uses Dup, which is not admitted

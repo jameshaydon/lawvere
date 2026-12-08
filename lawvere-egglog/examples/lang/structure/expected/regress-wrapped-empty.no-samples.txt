@@ -1,0 +1,1 @@
+Point.all-equal: not proved (the search saturated, _ ms)

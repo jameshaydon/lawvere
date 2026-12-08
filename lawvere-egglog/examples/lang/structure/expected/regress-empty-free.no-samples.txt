@@ -1,0 +1,6 @@
+Bit: admitted (owes neutral: round 1, _ ms)
+yes: proved (round 4, _ ms)
+no: proved (round 4, _ ms)
+unique: proved (round 2, chain of 2 steps: 1 round 2; 2 round 2, _ ms)
+Point.via-pt: proved (round 2, chain of 2 steps: 1 round 2; 2 round 2, _ ms)
+Point.all-equal: not proved (the search saturated, _ ms)

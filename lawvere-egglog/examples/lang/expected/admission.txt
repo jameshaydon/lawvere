@@ -1,0 +1,8 @@
+Preds.filter-and: proved (round 7, by induction on the source: cons round 7, nil round 3, _ ms)
+and-comm: admitted, not proved
+Preds.filter-comm: proved (round 5, by induction on the source: cons round 5, nil round 3, _ ms); with the admitted and-comm
+Pred.filter-is-id: not proved (the search saturated; induction on the source: cons not proved, the search saturated, _ ms)
+Pred.filter-twice-is-id: not proved (the search saturated; induction on the source: cons not proved, the search saturated, _ ms); it follows with Pred.filter-is-id, not proved
+and-is-left: refuted by a sample: at (record (l (true. (record))) (r (false. (record)))), left (false. (record)), right (true. (record))
+true-is-false: admitted, not proved
+and-is-right: refuted by a sample: at (record (l (false. (record))) (r (true. (record)))), left (false. (record)), right (true. (record))

@@ -1,0 +1,1 @@
+examples/lang/formal/refused/names.lw:11:1: error in functor c:

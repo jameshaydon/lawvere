@@ -1,0 +1,10 @@
+Op: not admitted (assoc: not proved, the bound of 2 rounds was reached, _ ms)
+op-op: not run: it uses Op, which is not admitted
+rev: not admitted: it uses Op, which is not admitted
+rev-rev: not run: it uses Op, which is not admitted
+rev-rev-list: not run: it uses rev, which is not admitted
+Seq.rev-then-fold: not run: it uses Op, which is not admitted
+rev-append: not run: it uses rev, which is not admitted
+rev-nil: not run: it uses rev, which is not admitted
+rev-cons: not run: it uses rev, which is not admitted
+Arrow.rev-natural: not run: it uses Op, which is not admitted

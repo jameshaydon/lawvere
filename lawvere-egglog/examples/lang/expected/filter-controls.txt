@@ -1,0 +1,20 @@
+Preds.filter-and: proved (round 7, by induction on the source: cons round 7, nil round 3, _ ms)
+and-comm: proved (round 4, _ ms)
+Preds.filter-comm: proved (round 5, by induction on the source: cons round 5, nil round 3, _ ms)
+Pred.filter-append: proved (round 7, by induction on .l: cons round 7, nil round 5, _ ms)
+Pred.filter-concat: proved (round 3, by induction on the source: cons round 3, nil round 3, _ ms)
+C1-true-false: refuted by a sample: at (record), left (true. (record)), right (false. (record))
+Point.C2-nil-cons: not proved (the search saturated, _ ms)
+C3-append-swap: refuted by a sample: at (record (l (cons (record (head 5) (tail (cons (record (head 5) (tail (nil (record))))))))) (r (cons (record (head 5) (tail (cons (record (head 0) (tail (nil (record)))))))))), left (cons (record (head 5) (tail (cons (record (head 5) (tail (cons (record (head 5) (tail (cons (record (head 0) (tail (nil (record)))))))))))))), right (cons (record (head 5) (tail (cons (record (head 0) (tail (cons (record (head 5) (tail (cons (record (head 5) (tail (nil (record))))))))))))))
+Preds.C4-filter-and-wrong: not proved (the search saturated; induction on the source: cons not proved, the bound of 12 rounds was reached, _ ms)
+Pred.C5-filter-id: not proved (the search saturated; induction on the source: cons not proved, the search saturated, _ ms)
+C6-bool-const: refuted by a sample: at (cons (record (head 5) (tail (cons (record (head 5) (tail (nil (record)))))))), left (true. (record)), right (false. (record))
+Preds.C7-filter-concat-wrong: not proved (the search saturated; induction on the source: cons not proved, the search saturated, _ ms); it follows with Point.C2-nil-cons, Preds.C4-filter-and-wrong, Pred.C5-filter-id, not proved
+C14-fst-snd: refuted by a sample: at (record (l 5) (r 0)), left 5, right 0
+Preds.C15-map-wrong: not proved (the search saturated; induction on the source: cons not proved, the search saturated, _ ms); it follows with Point.C2-nil-cons, Preds.C4-filter-and-wrong, Pred.C5-filter-id, Preds.C7-filter-concat-wrong, not proved
+C16-and-fst: refuted by a sample: at (record (l (true. (record))) (r (false. (record)))), left (false. (record)), right (true. (record))
+C17-append-fst: refuted by a sample: at (record (l (cons (record (head 5) (tail (cons (record (head 5) (tail (nil (record))))))))) (r (cons (record (head 5) (tail (cons (record (head 5) (tail (nil (record)))))))))), left (cons (record (head 5) (tail (cons (record (head 5) (tail (cons (record (head 5) (tail (cons (record (head 5) (tail (nil (record)))))))))))))), right (cons (record (head 5) (tail (cons (record (head 5) (tail (nil (record))))))))
+Pred.C20-filter-append-one-side: not proved (the search saturated; induction on .l: nil not proved, the search saturated; induction on .r: cons not proved, the search saturated, _ ms); it follows with Point.C2-nil-cons, Preds.C4-filter-and-wrong, Pred.C5-filter-id, Preds.C7-filter-concat-wrong, Preds.C15-map-wrong, not proved
+Pred.C21-filter-concat-no-map: not proved (the search saturated; induction on the source: cons not proved, the search saturated, _ ms); it follows with Point.C2-nil-cons, Preds.C4-filter-and-wrong, Pred.C5-filter-id, Preds.C7-filter-concat-wrong, Preds.C15-map-wrong, Pred.C20-filter-append-one-side, not proved
+C26-and-snd: refuted by a sample: at (record (l (false. (record))) (r (true. (record)))), left (false. (record)), right (true. (record))
+C27-append-assoc-wrong: refuted by a sample: at (record (l (record (l (cons (record (head 5) (tail (cons (record (head 5) (tail (nil (record))))))))) (r (cons (record (head 5) (tail (cons (record (head 5) (tail (nil (record))))))))))) (r (cons (record (head 5) (tail (cons (record (head 5) (tail (nil (record)))))))))), left (cons (record (head 5) (tail (cons (record (head 5) (tail (cons (record (head 5) (tail (cons (record (head 5) (tail (cons (record (head 5) (tail (cons (record (head 5) (tail (nil (record)))))))))))))))))))), right (cons (record (head 5) (tail (cons (record (head 5) (tail (cons (record (head 5) (tail (cons (record (head 5) (tail (nil (record))))))))))))))

@@ -1,0 +1,17 @@
+run-ask: proved (round 1, _ ms); it gives no rule: its right side has a variable its left side does not
+run-base: proved (round 1, _ ms); it gives no rule: its right side has a variable its left side does not
+run-seq: proved (round 1, _ ms)
+sub-ask: proved (round 1, _ ms); it gives no rule: its right side has a variable its left side does not
+run-sub: proved (round 3, _ ms)
+append-nil: proved (round 5, by induction on the source: cons round 4, nil round 5, _ ms)
+append-assoc: proved (round 5, by induction on .l.l: cons round 5, nil round 5, _ ms)
+tag-nil: proved (round 3, _ ms)
+tag-untag: proved (round 5, by induction on .2: cons round 5, nil round 4, _ ms)
+run-empty: proved (round 2, _ ms)
+sub-unit: proved (round 1, _ ms); it gives no rule: its right side has a variable its left side does not
+run-empty-collapse: refuted by a sample: at (record), left (true. (record)), right (false. (record))
+sub-unit-wrong: refuted by a sample: at (record (1 (cons (record (head 5) (tail (cons (record (head 5) (tail (nil (record))))))))) (2 (cons (record (head 5) (tail (cons (record (head 0) (tail (nil (record)))))))))), left (cons (record (head 5) (tail (cons (record (head 0) (tail (nil (record)))))))), right (cons (record (head 5) (tail (cons (record (head 5) (tail (nil (record))))))))
+run-ask-wrong: refuted by a sample: at (record (1 5) (2 0)), left 5, right 0
+sub-ask-wrong: refuted by a sample: at (record (1 (record (1 5) (2 0))) (2 5)), left 5, right 0
+tag-untag-wrong: refuted by a sample: at (record (1 5) (2 (cons (record (head 5) (tail (cons (record (head 0) (tail (nil (record)))))))))), left (cons (record (head 5) (tail (cons (record (head 5) (tail (nil (record)))))))), right (cons (record (head 5) (tail (cons (record (head 0) (tail (nil (record))))))))
+append-swapped: refuted by a sample: at (record (l (cons (record (head 5) (tail (cons (record (head 5) (tail (nil (record))))))))) (r (cons (record (head 5) (tail (cons (record (head 0) (tail (nil (record)))))))))), left (cons (record (head 5) (tail (cons (record (head 0) (tail (cons (record (head 5) (tail (cons (record (head 5) (tail (nil (record)))))))))))))), right (cons (record (head 5) (tail (cons (record (head 5) (tail (cons (record (head 5) (tail (cons (record (head 0) (tail (nil (record))))))))))))))

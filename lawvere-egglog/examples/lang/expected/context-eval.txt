@@ -1,0 +1,5 @@
+Arith.map-by-fold: proved (round 7, by induction on .2: cons round 7, nil round 3, _ ms)
+Arith.add-total-by-fold: proved (round 2, _ ms)
+Arith.above-nil: proved (round 3, _ ms)
+Arith.C-above-is-id: refuted by a sample: at (record (t 5) (xs (cons (record (head 5) (tail (cons (record (head 5) (tail (nil (record)))))))))), left (nil (record)), right (cons (record (head 5) (tail (cons (record (head 5) (tail (nil (record))))))))
+Arith.C-add-total-is-id: refuted by a sample: at (cons (record (head 5) (tail (cons (record (head 5) (tail (nil (record)))))))), left (cons (record (head 15) (tail (cons (record (head 15) (tail (nil (record)))))))), right (cons (record (head 5) (tail (cons (record (head 5) (tail (nil (record))))))))

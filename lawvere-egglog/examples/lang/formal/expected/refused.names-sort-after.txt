@@ -1,0 +1,1 @@
+examples/lang/formal/refused/names-sort-after.lw:10:1: error in sketch Other:

@@ -1,0 +1,6 @@
+lenC-indep: proved (round 4, by induction on .w: cons round 4, nil round 4, _ ms); it gives no rule: its right side has a variable its left side does not
+untag-indep: proved (round 5, _ ms); it gives no rule: its right side has a variable its left side does not
+len-tag-indep: proved (round 5, by induction on .w: cons round 5, nil round 4, _ ms); it gives no rule: its right side has a variable its left side does not
+Ring.mul-zero-both: proved (round 3, _ ms); it gives no rule from right to left
+untag-indep-wrong: refuted by a sample: at (record (w (cons (record (head 5) (tail (cons (record (head 5) (tail (nil (record))))))))) (x 5) (y 0)), left (cons (record (head 5) (tail (cons (record (head 5) (tail (nil (record)))))))), right (cons (record (head 0) (tail (cons (record (head 0) (tail (nil (record))))))))
+lenC-wrong: refuted by a sample: at (record (w (cons (record (head 5) (tail (cons (record (head 5) (tail (nil (record))))))))) (x 5)), left (succ (succ (zero (record)))), right (zero (record))

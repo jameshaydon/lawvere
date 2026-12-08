@@ -1,0 +1,8 @@
+N.add-zero-twice: proved (round 4, _ ms); with the hosted laws N.add-zero, N.zero-add (trusted of the host, not proved)
+N.no-law-needed: proved (round 1, _ ms); with the hosted laws N.add-zero, N.zero-add (trusted of the host, not proved); it gives no rule: its right side has a variable its left side does not
+N.C-zero-is-id: refuted by a sample: at 5, left 0, right 5
+N.w: admitted (owes the cone over E, (edge a b id): round 4, _ ms); with the hosted laws N.add-zero, N.zero-add (trusted of the host, not proved)
+P.p-id: proved (round 1, _ ms)
+Q.kkk: proved (round 2, _ ms)
+T.C-hypo: refuted by a sample: at (record), left 0, right 1
+T.C-target: refuted by a sample: at (record), left 0, right 1

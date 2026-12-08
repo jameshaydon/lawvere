@@ -1,0 +1,3 @@
+Base.append-nil: proved (round 5, by induction on the source: cons round 4, nil round 5, _ ms)
+Base.append-assoc: proved (round 5, by induction on .l.l: cons round 5, nil round 5, _ ms)
+Base.append-swapped: not proved (the search saturated; induction on .l: cons not proved, the search saturated; induction on .r: cons not proved, the search saturated, _ ms)

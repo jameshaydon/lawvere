@@ -1,0 +1,51 @@
+(sketch Monoid
+  (ob c)
+  (ar e (-> (record) c))
+  (ar m (-> (tuple c c) c))
+  (law assoc (-> (tuple c c c) c) (= (seq (tupling (1 (seq (tupling (1 .1) (2 .2)) m)) (2 .3)) m) (seq (tupling (1 .1) (2 (seq (tupling (1 .2) (2 .3)) m))) m)))
+  (law unitL (-> c c) (= (seq (tupling (1 (seq (tupling) e)) (2 id)) m) id))
+  (law unitR (-> c c) (= (seq (tupling (1 id) (2 (seq (tupling) e))) m) id)))
+; not decided: the law assoc of Monoid is stated, not proved
+; not decided: the law unitL of Monoid is stated, not proved
+; not decided: the law unitR of Monoid is stated, not proved
+(extend Seq Monoid
+  (ob x)
+  (ar gen (-> x c)))
+(functor Free (-> Base Seq) (free Seq x))
+; Free: from Base to the models of Seq: (free Seq x)
+(functor List (-> Base Base) (seq Free c))
+; List: from Base to Base: (seq (free Seq x) c)
+(model Op (-> Seq Seq) (ar m (seq (tupling (1 .2) (2 .1)) m)))
+; not decided: Op owes the law assoc of Seq: (= (at Op (seq (tupling (1 (seq (tupling (1 .1) (2 .2)) m)) (2 .3)) m)) (at Op (seq (tupling (1 .1) (2 (seq (tupling (1 .2) (2 .3)) m))) m))) : (-> (tuple c c c) c)
+; not decided: Op owes the law unitL of Seq: (= (at Op (seq (tupling (1 (seq (tupling) e)) (2 id)) m)) (at Op id)) : (-> c c)
+; not decided: Op owes the law unitR of Seq: (= (at Op (seq (tupling (1 id) (2 (seq (tupling) e))) m)) (at Op id)) : (-> c c)
+(theorem op-op (= (seq Op Op) id))
+; op-op: (seq Op Op) and id, from the models of Seq to the models of Seq
+; not decided: op-op owes e: (= (at (seq Op Op) e) (at id e)) : (-> (record) c)
+; not decided: op-op owes m: (= (at (seq Op Op) m) (at id m)) : (-> (tuple c c) c)
+; not decided: op-op owes gen: (= (at (seq Op Op) gen) (at id gen)) : (-> x c)
+(def rev (-> (free Seq x) (seq (free Seq x) Op)) (lift id))
+; rev: in Base, into the models of Seq
+(theorem rev-rev (-> (free Seq x) (free Seq x)) (= (seq rev (map Op rev)) id))
+; rev-rev: in Base, into the models of Seq
+(theorem rev-rev-list (-> (seq (free Seq x) c) (seq (free Seq x) c)) (= (seq (map c rev) (map c rev)) id))
+; rev-rev-list: in Base, into Base
+(def fold (-> (seq x (free Seq x)) id) (lift id))
+; Seq.fold: in the models of Seq, into the models of Seq
+(theorem rev-then-fold (-> (seq x (free Seq x)) id) (= (seq (at x rev) (map Op (at Op fold))) fold))
+; Seq.rev-then-fold: in the models of Seq, into the models of Seq
+(theorem rev-append (-> (tuple (seq (free Seq x) c) (seq (free Seq x) c)) (seq (free Seq x) c)) (= (seq (at Free m) (map c rev)) (seq (tupling (1 (seq .2 (map c rev))) (2 (seq .1 (map c rev)))) (at Free m))))
+; rev-append: in Base, into Base
+(theorem rev-nil (-> (record) (seq (free Seq x) c)) (= (seq (at Free e) (map c rev)) (at Free e)))
+; rev-nil: in Base, into Base
+(def single (-> id (seq (free Seq x) c)) (at Free gen))
+; single: in Base, into Base
+(def cons (-> (tuple id (seq (free Seq x) c)) (seq (free Seq x) c)) (seq (tupling (1 (seq .1 single)) (2 .2)) (at Free m)))
+; cons: in Base, into Base
+(theorem rev-cons (-> (tuple id (seq (free Seq x) c)) (seq (free Seq x) c)) (= (seq cons (map c rev)) (seq (tupling (1 (seq .2 (map c rev))) (2 (seq .1 single))) (at Free m))))
+; rev-cons: in Base, into Base
+(sketch Arrow
+  (ob a b)
+  (ar f (-> a b)))
+(theorem rev-natural (-> (seq a (free Seq x)) (seq b (free Seq x) Op)) (= (seq (map Free f) (at b rev)) (seq (at a rev) (map Op (map Free f)))))
+; Arrow.rev-natural: in the models of Arrow, into the models of Seq

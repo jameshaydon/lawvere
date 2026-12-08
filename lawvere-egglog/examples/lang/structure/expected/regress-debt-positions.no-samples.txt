@@ -1,0 +1,9 @@
+OK: admitted (owes left: round 2, _ ms)
+Bad: not admitted (left: not proved, the search saturated, _ ms)
+S.badalias: not admitted: it uses Bad, which is not admitted
+S.alias2: not admitted: it uses S.badalias, which is not admitted
+S.direct: not run: it uses Bad, which is not admitted
+S.from-alias: not run: it uses S.alias2, which is not admitted
+S.compose: not run: it uses Bad, which is not admitted
+S.at-form: not run: it uses Bad, which is not admitted
+S.at-name: not run: it uses Bad, which is not admitted

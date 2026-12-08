@@ -1,0 +1,1 @@
+examples/lang/formal/refused/two-parameters.lw:3:31: error in functor Free:

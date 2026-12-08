@@ -1,0 +1,86 @@
+2
+2
+2
+2
+2
+2
+2
+2
+2
+2
+2
+2
+(let t0 (premises (Fiat (= (S.S.T_46_zero) (S.S.T_46_zero)))))
+(let prf0
+  (Rule
+          (=
+            (Goal (S.S.T_46_zero) (S.S.T_46_one))
+            (Goal (S.S.T_46_zero) (S.S.T_46_one)))
+          (name "ask")
+          (premises
+            (Fiat
+              (=
+                (Ask (S.S.T_46_zero) (S.S.T_46_one))
+                (Ask (S.S.T_46_zero) (S.S.T_46_one))))
+            (Rule
+              (= (Pure (S.S.T_46_zero)) (Pure (S.S.T_46_zero)))
+              (name "pure-S.S.T_46_zero")
+              t0
+              (substitution (f (S.S.T_46_zero))))
+            (Rule
+              (= (Pure (S.S.T_46_one)) (Pure (S.S.T_46_one)))
+              (name "pure-S.S.T_46_one")
+              (premises (Fiat (= (S.S.T_46_one) (S.S.T_46_one))))
+              (substitution (f (S.S.T_46_one)))))
+          (substitution (l (S.S.T_46_zero)) (r (S.S.T_46_one)))))
+(let t1 (Ty (S.S.T_46_zero) (One) (O.S.X)))
+(let prf1
+  (Rule
+          (= t1 t1)
+          (name "ty-S.S.T_46_zero")
+          t0
+          (substitution (f (S.S.T_46_zero)))))
+(let t2 (Ev (S.S.T_46_zero) (Id (One))))
+(let t3 (Ev (S.S.T_46_one) (Id (One))))
+(let t4 (App (S.S.T_46_one) (Id (One))))
+(let t5 (App (S.S.T_46_zero) (Id (One))))
+(let t6 (premises prf0 prf1))
+(let t7
+  (substitution
+                          (l (S.S.T_46_zero))
+                          (a (One))
+                          (r (S.S.T_46_one))
+                          (c (O.S.X))))
+(Sym
+  (= (S.S.T_46_zero) (S.S.T_46_one))
+  (Rule
+    (= (S.S.T_46_one) (S.S.T_46_zero))
+    (name "ext")
+    (premises
+      prf0
+      prf1
+      (Trans
+        (= t2 t3)
+        (Sym
+          (= t2 t4)
+          (Rule
+            (= t4 t2)
+            (name "S.same")
+            (premises
+              (Sym
+                (= t2 t5)
+                (Rule
+                  (= t5 t2)
+                  (name "ev")
+                  (premises (Rule (= t2 t2) (name "ext-demand") t6 t7))
+                  (substitution
+                    (v (Id (One)))
+                    (f (S.S.T_46_zero))
+                    (@rewrite_var__ t2)))))
+            (substitution (v (Id (One))) (t__ t2))))
+        (Rule
+          (= t4 t3)
+          (name "ev")
+          (premises (Rule (= t3 t3) (name "ext-demand") t6 t7))
+          (substitution (v (Id (One))) (f (S.S.T_46_one)) (@rewrite_var__ t3)))))
+    t7))

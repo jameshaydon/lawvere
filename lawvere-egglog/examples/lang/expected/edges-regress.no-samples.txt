@@ -1,0 +1,28 @@
+outer: admitted (owes the cone over Id1, (edge x y id): round 2, _ ms)
+outer-leg: proved (round 3, _ ms)
+box-glue: proved (round 2, _ ms)
+Lawful.id-refl: proved (round 1, _ ms); it gives no rule: its right side has a variable its left side does not
+vacuous: admitted (owes the cone over Empty, (edge a b false.): round 3, _ ms)
+vacuous-cocone: admitted (owes the cocone over Parity, (edge a b plusTwo): round 4, _ ms)
+C-base-cone: not run: its cones are not admitted (the cone over Empty, (edge a b false.): not proved, the search saturated, _ ms)
+C-true-false: not proved (the search saturated, _ ms)
+isOdd: admitted (owes the cocone over Parity, (edge a b plusTwo): round 4, by induction on the source: succ round 3, zero round 4, _ ms)
+HostH.h-home: proved (round 3, _ ms)
+HostT.h-away: proved (round 3, _ ms)
+HostT.C-h-away: not proved (the bound of 12 rounds was reached; induction on the source: zero not proved, the bound of 12 rounds was reached, _ ms); it follows with C-true-false, not proved
+h-top: proved (round 3, _ ms)
+believe: admitted, not proved
+wash: proved (round 2, chain of 2 steps: 1 round 2; 2 round 2, _ ms); with the admitted believe
+after-wash: proved (round 2, _ ms); with the admitted believe
+unrelated: proved (round 1, _ ms); it gives no rule: its right side has a variable its left side does not
+Marks.C-impossible: not admitted (the cone over Eq, (edge a b p?): not proved, the search saturated, _ ms)
+Marks.C-marks-equal: not proved (the search saturated, _ ms)
+A.B.C-dotted: not admitted (the cone over EqPt, (edge x y pt): not proved, the search saturated, _ ms)
+A.B.C-dotted-equal: not proved (the search saturated, _ ms)
+Impossible.through: proved (round 3, chain of 2 steps: 1 round 3; 2 round 3, _ ms)
+Impossible.unused-branch: proved (round 2, _ ms); it gives no rule: its right side has a variable its left side does not
+PredK.pair: admitted (owes the cone over K, (edge b o (seq (tupling) true.)): round 1, _ ms)
+at-ctx-both: no verdict: not emitted: both, which holds a diagram, at a model in a context is not emitted
+under-is-not: proved (round 3, _ ms)
+Hosts.box2-shape: proved (round 1, _ ms)
+CtxSym.g-true: proved (round 3, _ ms)

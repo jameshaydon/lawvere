@@ -1,0 +1,20 @@
+Preds.filter-and: proved (round 7, by induction on the source: cons round 7, nil round 3, _ ms)
+and-comm: proved (round 4, _ ms)
+Preds.filter-comm: proved (round 5, by induction on the source: cons round 5, nil round 3, _ ms)
+Pred.filter-append: proved (round 7, by induction on .l: cons round 7, nil round 5, _ ms)
+Pred.filter-concat: proved (round 3, by induction on the source: cons round 3, nil round 3, _ ms)
+C1-true-false: not proved (the search saturated, _ ms)
+Point.C2-nil-cons: not proved (the search saturated, _ ms)
+C3-append-swap: not proved (the search saturated; induction on .l: cons not proved, the search saturated; induction on .r: cons not proved, the search saturated, _ ms)
+Preds.C4-filter-and-wrong: not proved (the search saturated; induction on the source: cons not proved, the bound of 12 rounds was reached, _ ms)
+Pred.C5-filter-id: not proved (the search saturated; induction on the source: cons not proved, the search saturated, _ ms)
+C6-bool-const: not proved (the search saturated; induction on the source: nil not proved, the search saturated, _ ms); it follows with C1-true-false, Point.C2-nil-cons, C3-append-swap, Preds.C4-filter-and-wrong, Pred.C5-filter-id, not proved
+Preds.C7-filter-concat-wrong: not proved (the search saturated; induction on the source: cons not proved, the search saturated, _ ms); it follows with C1-true-false, Point.C2-nil-cons, C3-append-swap, Preds.C4-filter-and-wrong, Pred.C5-filter-id, C6-bool-const, not proved
+C14-fst-snd: not proved (the search saturated, _ ms)
+Preds.C15-map-wrong: not proved (the search saturated; induction on the source: cons not proved, the search saturated, _ ms); it follows with C1-true-false, Point.C2-nil-cons, C3-append-swap, Preds.C4-filter-and-wrong, Pred.C5-filter-id, C6-bool-const, Preds.C7-filter-concat-wrong, C14-fst-snd, not proved
+C16-and-fst: not proved (the search saturated, _ ms); it follows with C1-true-false, Point.C2-nil-cons, C3-append-swap, Preds.C4-filter-and-wrong, Pred.C5-filter-id, C6-bool-const, Preds.C7-filter-concat-wrong, C14-fst-snd, Preds.C15-map-wrong, not proved
+C17-append-fst: not proved (the search saturated; induction on .l: nil not proved, the search saturated; induction on .r: cons not proved, the search saturated, _ ms)
+Pred.C20-filter-append-one-side: not proved (the search saturated; induction on .l: nil not proved, the search saturated; induction on .r: cons not proved, the search saturated, _ ms); it follows with C1-true-false, Point.C2-nil-cons, C3-append-swap, Preds.C4-filter-and-wrong, Pred.C5-filter-id, C6-bool-const, Preds.C7-filter-concat-wrong, C14-fst-snd, Preds.C15-map-wrong, C16-and-fst, C17-append-fst, not proved
+Pred.C21-filter-concat-no-map: not proved (the search saturated; induction on the source: cons not proved, the search saturated, _ ms); it follows with C1-true-false, Point.C2-nil-cons, C3-append-swap, Preds.C4-filter-and-wrong, Pred.C5-filter-id, C6-bool-const, Preds.C7-filter-concat-wrong, C14-fst-snd, Preds.C15-map-wrong, C16-and-fst, C17-append-fst, Pred.C20-filter-append-one-side, not proved
+C26-and-snd: not proved (the search saturated, _ ms); it follows with C1-true-false, Point.C2-nil-cons, C3-append-swap, Preds.C4-filter-and-wrong, Pred.C5-filter-id, C6-bool-const, Preds.C7-filter-concat-wrong, C14-fst-snd, Preds.C15-map-wrong, C16-and-fst, C17-append-fst, Pred.C20-filter-append-one-side, Pred.C21-filter-concat-no-map, not proved
+C27-append-assoc-wrong: not proved (the search saturated; induction on .l.l: nil not proved, the search saturated; induction on .l.r: cons not proved, the search saturated; induction on .r: cons not proved, the search saturated, _ ms); it follows with C1-true-false, Point.C2-nil-cons, C3-append-swap, Preds.C4-filter-and-wrong, Pred.C5-filter-id, C6-bool-const, Preds.C7-filter-concat-wrong, C14-fst-snd, Preds.C15-map-wrong, C16-and-fst, C17-append-fst, Pred.C20-filter-append-one-side, Pred.C21-filter-concat-no-map, C26-and-snd, not proved

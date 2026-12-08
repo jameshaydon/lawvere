@@ -1,0 +1,1 @@
+refl: proved (round 1, _ ms); it gives no rule: its right side has a variable its left side does not

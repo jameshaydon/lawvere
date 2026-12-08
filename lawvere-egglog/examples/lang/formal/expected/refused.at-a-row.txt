@@ -1,0 +1,1 @@
+examples/lang/formal/refused/at-a-row.lw:13:46: error in theorem a-rec, at (record):

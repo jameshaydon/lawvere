@@ -1,0 +1,5 @@
+# The pinned statements of the examples (examples/lang/expected/*.no-samples.txt, `proved` or
+# `admitted (owes …)`) that have no accepted certificate, each with the reason:
+#   FILE theorem|debt NAME: reason
+# scripts/test-certify-all.sh fails on a pinned statement neither certified nor listed here, and on
+# a line here that is certified or not pinned. Every pinned statement is certified at present.

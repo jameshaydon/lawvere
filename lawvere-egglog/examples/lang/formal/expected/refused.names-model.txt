@@ -1,0 +1,1 @@
+examples/lang/formal/refused/names-model.lw:11:1: error in model List:

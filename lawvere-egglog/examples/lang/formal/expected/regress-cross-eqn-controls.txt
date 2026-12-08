@@ -1,0 +1,4 @@
+swap: proved (owes a: round 2; b: round 2, _ ms)
+Pair.before: not proved (a: not proved, the search saturated, _ ms)
+Pair.swap: not run: it uses Pair.before, which is not proved
+Pair.after: not proved (the search saturated, _ ms)

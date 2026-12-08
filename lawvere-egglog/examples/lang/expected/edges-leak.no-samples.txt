@@ -1,0 +1,9 @@
+C-F1-sum-leak: not proved (the search saturated, _ ms)
+C-F2-list-leak: not proved (the search saturated; induction on the source: nil not proved, the search saturated, _ ms)
+C-F3-split-leak: not proved (the search saturated; induction on the source: succ not proved, the search saturated, _ ms)
+C-F4-sum-inr-alone: not proved (the search saturated, _ ms); it follows with C-F1-sum-leak, C-F2-list-leak, C-F3-split-leak, not proved
+sum-inl-alone: proved (round 2, _ ms)
+empty-source: proved (round 3, _ ms)
+Points.C-F7-points-leak: not proved (the search saturated, _ ms)
+Points.C-F8-points-alone: not proved (the search saturated, _ ms)
+Hyp.C-F9-hypothesis-leak: not proved (the search saturated, _ ms)

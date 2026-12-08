@@ -1,0 +1,34 @@
+C-A1-bogus-cocone: not admitted (the cocone over Parity, (edge a b plusTwo): not proved, the search saturated, _ ms)
+C-A2-dependent: not run: it uses C-A1-bogus-cocone, which is not admitted
+C-A2b-any-arrow: not run: it uses C-A1-bogus-cocone, which is not admitted
+C-A3-true-false: not proved (the search saturated, _ ms)
+C-A4-bogus-cone: not admitted (the cone over Bad, (edge b o not): not proved, the search saturated, _ ms)
+C-A5-dependent: not run: it uses C-A4-bogus-cone, which is not admitted
+C-A5b-any-arrow: not run: it uses C-A4-bogus-cone, which is not admitted
+C-A6-true-false: not proved (the search saturated, _ ms); it follows with C-A3-true-false, not proved
+C-A7-cone-to-empty: not admitted (the cone over Empty, (edge a b false.): not proved, the search saturated, _ ms)
+C-A8-true-false: not run: it uses C-A7-cone-to-empty, which is not admitted
+isOdd: admitted, not proved
+isOdd-computes: proved (round 3, _ ms); with the admitted isOdd
+T.C-A9-bad: not admitted (the cone over E, (edge a b false.): not proved, the search saturated, _ ms)
+T.C-A9-point: not admitted: it uses T.C-A9-bad, which is not admitted
+T.C-A9-false-proof: not run: it uses T.C-A9-point, which is not admitted
+Empty-X.witness: admitted (owes the cone over E2, (edge a b false.): round 3, _ ms)
+Hosted.C-A10-false-at-model: not run: it uses Empty-X.witness at W, whose cone is admitted only where the laws of its sketch hold
+Hosted.C-A11-lifted: not admitted: it uses Empty-X.witness at W, whose cone is admitted only where the laws of its sketch hold
+Hosted.C-A11-false-abroad: not run: it uses Hosted.C-A11-lifted, which is not admitted
+trust: admitted, not proved
+indirect: proved (round 3, chain of 2 steps: 1 round 3; 2 round 3, _ ms); with the admitted isOdd, trust
+unnamed: proved (round 3, chain of 2 steps: 1 round 2; 2 round 3, _ ms); with the admitted isOdd, trust
+later-on: proved (round 3, _ ms); with the admitted isOdd, trust
+Boom.w: admitted (owes the cone over E3, (edge a b false.): round 3, _ ms)
+Hosted.C-in-context: not admitted: it uses Boom.w at BoomAt, whose cone is admitted only where the laws of its sketch hold
+Hosted.C-in-context-use: not run: it uses Hosted.C-in-context, which is not admitted
+Hosted.in-context-ok: admitted (owes the cone over Twice, (edge a b id): round 1, _ ms)
+Hosted.in-context-ok-leg: proved (round 3, _ ms)
+BoomCx.w: admitted (owes the cone over E3, (edge a b false.): round 3, _ ms)
+Hosted.C-ctx-at-model: not run: it uses BoomCx.w at BoomCxAt, whose cone is admitted only where the laws of its sketch hold
+Hosted.ctx-at-model-ok: proved (round 2, _ ms)
+FreeQ.fq: admitted (owes the cone over QQ, (edge a b q): round 1, _ ms)
+Hosted.k-ok: proved (round 4, _ ms)
+Hosted.C-k: not proved (the search saturated, _ ms); it follows with C-A3-true-false, C-A6-true-false, not proved

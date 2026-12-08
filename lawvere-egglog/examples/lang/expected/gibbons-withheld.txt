@@ -1,0 +1,7 @@
+append-nil: proved (round 5, by induction on the source: cons round 4, nil round 5, _ ms)
+append-assoc: proved (round 5, by induction on .l.l: cons round 5, nil round 5, _ ms)
+Preds.filter-and: proved (round 7, by induction on the source: cons round 7, nil round 3, _ ms)
+and-comm: proved (round 4, _ ms)
+Preds.filter-comm: proved (round 5, by induction on the source: cons round 5, nil round 3, _ ms)
+Pred.filter-append: proved (round 7, by induction on .l: cons round 7, nil round 5, _ ms)
+Sorting.N2-ts-filter-without-filter-concat: not proved (the search saturated; induction on .1: cons not proved, the bound of 12 rounds was reached; induction on .2: cons not proved, the bound of 12 rounds was reached, _ ms)

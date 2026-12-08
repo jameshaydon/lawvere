@@ -1,0 +1,1 @@
+examples/lang/formal/refused/law-at-parameter.lw:5:29: error in functor Free:

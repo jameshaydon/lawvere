@@ -1,0 +1,17 @@
+Evil.w: admitted (owes the cone over E, (edge a b false.): round 3, _ ms)
+Evil.ctx-ok: proved (round 2, _ ms)
+Evil.C-ctx: not proved (the search saturated, _ ms)
+Evil.ctxr-ok: proved (round 2, _ ms)
+Evil.C-ctxr: not proved (the search saturated, _ ms)
+Evil.unc-ok: proved (round 3, _ ms)
+Evil.C-unc: not proved (the search saturated, _ ms)
+Evil.edge-ok: proved (round 1, _ ms)
+Evil.C-edge: not proved (the search saturated, _ ms)
+Evil.edge-pt-ok: proved (round 3, _ ms)
+Evil.C-edge-pt: not proved (the search saturated, _ ms); it follows with Evil.C-ctx, Evil.C-ctxr, Evil.C-unc, Evil.C-edge, not proved
+Evil.C-bool: not proved (the search saturated, _ ms)
+Evil.model-ok: proved (round 2, _ ms)
+Evil.C-model: not proved (the search saturated, _ ms); it follows with Evil.C-ctx, Evil.C-ctxr, Evil.C-unc, Evil.C-edge, Evil.C-edge-pt, Evil.C-bool, not proved
+Evil.nested-ok: proved (round 2, _ ms)
+Evil.C-nested: not proved (the search saturated, _ ms); it follows with Evil.C-ctx, Evil.C-ctxr, Evil.C-unc, Evil.C-edge, Evil.C-edge-pt, Evil.C-bool, Evil.C-model, not proved
+Evil.C-bool2: not proved (the search saturated, _ ms); it follows with Evil.C-ctx, Evil.C-ctxr, Evil.C-unc, Evil.C-edge, Evil.C-edge-pt, Evil.C-bool, Evil.C-model, Evil.C-nested, not proved

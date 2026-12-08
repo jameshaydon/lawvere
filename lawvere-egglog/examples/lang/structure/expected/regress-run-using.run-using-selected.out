@@ -1,0 +1,1 @@
+examples/lang/structure/regress-run-using.lw: S.swapped is not proved without an admission: lawvere run --using selected does not run it

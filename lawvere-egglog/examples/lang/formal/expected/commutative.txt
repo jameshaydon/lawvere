@@ -1,0 +1,7 @@
+Op: admitted (owes assoc: round 3; unitL: round 3; unitR: round 3, _ ms)
+op-op: proved (owes e: round 2; m: round 5; gen: round 2, _ ms)
+J: admitted (owes assoc: round 2; unitL: round 2; unitR: round 2, _ ms)
+comm-op: proved (owes e: round 1; m: round 2; gen: round 1, _ ms)
+CSeq.fold-rev: proved (round 3, _ ms)
+CSeq.fold-rev-carrier: proved (round 2, _ ms)
+Seq.any-monoid: not proved (the search saturated, _ ms)

@@ -1,0 +1,1 @@
+examples/lang/formal/refused/admit-definition.lw:3:28: error in admission of d over C:

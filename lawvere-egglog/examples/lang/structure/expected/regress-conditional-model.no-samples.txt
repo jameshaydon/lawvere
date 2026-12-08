@@ -1,0 +1,3 @@
+S.extra: admitted, not proved
+UnderExtra: admitted (owes first: round 2, _ ms); with the admitted S.extra
+S.independent: proved (round 1, _ ms)

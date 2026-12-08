@@ -1,0 +1,17 @@
+run-ask: proved (round 1, _ ms); it gives no rule: its right side has a variable its left side does not
+run-base: proved (round 1, _ ms); it gives no rule: its right side has a variable its left side does not
+run-seq: proved (round 1, _ ms)
+sub-ask: proved (round 1, _ ms); it gives no rule: its right side has a variable its left side does not
+run-sub: proved (round 3, _ ms)
+append-nil: proved (round 5, by induction on the source: cons round 4, nil round 5, _ ms)
+append-assoc: proved (round 5, by induction on .l.l: cons round 5, nil round 5, _ ms)
+tag-nil: proved (round 3, _ ms)
+tag-untag: proved (round 5, by induction on .2: cons round 5, nil round 4, _ ms)
+run-empty: proved (round 2, _ ms)
+sub-unit: proved (round 1, _ ms); it gives no rule: its right side has a variable its left side does not
+run-empty-collapse: not proved (the search saturated, _ ms)
+sub-unit-wrong: not proved (the search saturated; induction on .1: cons not proved, the search saturated; induction on .2: cons not proved, the search saturated, _ ms)
+run-ask-wrong: not proved (the search saturated, _ ms)
+sub-ask-wrong: not proved (the search saturated, _ ms)
+tag-untag-wrong: not proved (the search saturated; induction on .2: cons not proved, the search saturated, _ ms)
+append-swapped: not proved (the search saturated; induction on .l: cons not proved, the search saturated; induction on .r: cons not proved, the search saturated, _ ms)

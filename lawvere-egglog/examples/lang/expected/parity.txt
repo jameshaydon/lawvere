@@ -1,0 +1,7 @@
+isOdd: admitted (owes the cocone over Parity, (edge a b plusTwo): round 5, by induction on the source: succ round 3, zero round 5, _ ms)
+isOdd-computes: proved (round 3, _ ms)
+glue: proved (round 3, _ ms)
+flip: admitted (owes the cocone over Parity, (edge a b plusTwo): round 3, _ ms)
+isOdd-flip: proved (round 3, _ ms)
+flip-flip: proved (round 4, _ ms)
+C-flip-is-id: not proved (the bound of 12 rounds was reached, _ ms)

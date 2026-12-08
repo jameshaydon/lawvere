@@ -1,0 +1,4 @@
+Two.free-map-seq: proved (round 5, _ ms)
+Two.list-map-seq: proved (round 3, _ ms)
+list-map-id: proved (round 3, _ ms)
+Two.list-map-seq-in-place: proved (round 3, _ ms)

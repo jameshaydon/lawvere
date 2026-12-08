@@ -1,0 +1,1 @@
+examples/lang/formal/refused/rows-of-models.lw:3:52: error in theorem pair-of-models over S, at (tupling (l id)):

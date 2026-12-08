@@ -1,0 +1,20 @@
+append-nil: proved (round 5, by induction on the source: cons round 4, nil round 5, _ ms)
+append-assoc: proved (round 5, by induction on .l.l: cons round 5, nil round 5, _ ms)
+Preds.filter-and: proved (round 7, by induction on the source: cons round 7, nil round 3, _ ms)
+and-comm: proved (round 4, _ ms)
+Preds.filter-comm: proved (round 5, by induction on the source: cons round 5, nil round 3, _ ms)
+ListStep.C-l3-cons-no-hypothesis: not proved (the search saturated; induction on .r: cons not proved, the search saturated, _ ms)
+Pred.filter-append: proved (round 7, by induction on .l: cons round 7, nil round 5, _ ms)
+Pred.filter-concat: proved (round 3, by induction on the source: cons round 3, nil round 3, _ ms)
+ConsStep.C-ts-filter-cons-no-hypothesis: not proved (the bound of 12 rounds was reached; induction on .2: cons not proved, the bound of 12 rounds was reached, _ ms)
+Fields.C-gibbons-without-ts-filter: not proved (the search saturated; induction on .1: cons not proved, the bound of 12 rounds was reached; induction on .2: cons not proved, the bound of 12 rounds was reached, _ ms)
+Sorting.ts-filter: proved (round 11, by induction on .1: cons round 11, nil round 4, _ ms)
+ConsStep.C-gibbons-cons-no-hypothesis: not proved (the bound of 12 rounds was reached; induction on .2: cons not proved, the bound of 12 rounds was reached, _ ms); it follows with ListStep.C-l3-cons-no-hypothesis, ConsStep.C-ts-filter-cons-no-hypothesis, Fields.C-gibbons-without-ts-filter, not proved
+Fields.gibbons: proved (round 10, by induction on .1: cons round 10, nil round 3, _ ms)
+Sorting.C-ts-filter-is-ts: not proved (the search saturated; induction on .1: nil not proved, the search saturated; induction on .2: cons not proved, the bound of 12 rounds was reached, _ ms)
+Fields.C-treesort-is-id: not proved (the search saturated; induction on .1: cons not proved, the bound of 12 rounds was reached; induction on .2: cons not proved, the bound of 12 rounds was reached, _ ms)
+Fields.C-radixsort-is-id: not proved (the search saturated; induction on .1: cons not proved, the bound of 12 rounds was reached; induction on .2: cons not proved, the search saturated, _ ms)
+Fields.C-ptn-concat-is-id: not proved (the search saturated; induction on .xs: cons not proved, the bound of 12 rounds was reached, _ ms)
+Fields.C11-radix-pass-dropped: not proved (the search saturated; induction on .1: cons not proved, the bound of 12 rounds was reached; induction on .2: cons not proved, the search saturated, _ ms); it follows with ListStep.C-l3-cons-no-hypothesis, ConsStep.C-ts-filter-cons-no-hypothesis, Fields.C-gibbons-without-ts-filter, ConsStep.C-gibbons-cons-no-hypothesis, Sorting.C-ts-filter-is-ts, Fields.C-treesort-is-id, Fields.C-radixsort-is-id, Fields.C-ptn-concat-is-id, not proved
+Fields.C12-radix-other-order: not proved (the search saturated; induction on .1: cons not proved, the bound of 12 rounds was reached; induction on .2: cons not proved, the bound of 12 rounds was reached, _ ms); it follows with ListStep.C-l3-cons-no-hypothesis, ConsStep.C-ts-filter-cons-no-hypothesis, Fields.C-gibbons-without-ts-filter, ConsStep.C-gibbons-cons-no-hypothesis, Sorting.C-ts-filter-is-ts, Fields.C-treesort-is-id, Fields.C-radixsort-is-id, Fields.C-ptn-concat-is-id, Fields.C11-radix-pass-dropped, not proved
+Fields.C-build-flatten-wrong: not proved (the search saturated; induction on .1: cons not proved, the bound of 12 rounds was reached; induction on .2: cons not proved, the bound of 12 rounds was reached, _ ms); it follows with ListStep.C-l3-cons-no-hypothesis, ConsStep.C-ts-filter-cons-no-hypothesis, Fields.C-gibbons-without-ts-filter, ConsStep.C-gibbons-cons-no-hypothesis, Sorting.C-ts-filter-is-ts, Fields.C-treesort-is-id, Fields.C-radixsort-is-id, Fields.C-ptn-concat-is-id, Fields.C11-radix-pass-dropped, Fields.C12-radix-other-order, not proved

@@ -1,0 +1,1 @@
+examples/lang/formal/refused/names-arrow.lw:10:1: error in functor gen:

@@ -1,0 +1,3 @@
+Arith.below-same: proved (round 2, _ ms)
+Arith.keep-true: proved (round 8, by induction on the source: cons round 8, nil round 4, _ ms)
+Arith.C-keep-false: refuted by a sample: at (cons (record (head 5) (tail (cons (record (head 5) (tail (nil (record)))))))), left (cons (record (head 5) (tail (cons (record (head 5) (tail (nil (record)))))))), right (nil (record))

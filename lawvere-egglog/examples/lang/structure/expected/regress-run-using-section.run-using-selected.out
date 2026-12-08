@@ -1,0 +1,1 @@
+examples/lang/structure/regress-run-using-section.lw: S.selected is not proved without an admission: lawvere run --using selected does not run it

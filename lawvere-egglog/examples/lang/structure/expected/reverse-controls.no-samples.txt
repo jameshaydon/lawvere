@@ -1,0 +1,24 @@
+Op: admitted (owes assoc: round 4; unitL: round 4; unitR: round 4, _ ms)
+rev: admitted (owes its specification: round 3, _ ms)
+rev-id: not proved (the search saturated, _ ms)
+append-comm: not proved (the search saturated, _ ms)
+Bad: not admitted (assoc: not proved, the search saturated, _ ms)
+Seq.bad-fold: not run: it uses Bad, which is not admitted
+badfold: not admitted: it uses Bad, which is not admitted
+badfold-id: not run: it uses badfold, which is not admitted
+rev3-id: not proved (the search saturated, _ ms); it follows with rev-id, append-comm, not proved
+rev-rev-is-rev: not proved (the search saturated, _ ms); it follows with rev-id, append-comm, rev3-id, not proved
+rev-append-unexchanged: not proved (the search saturated, _ ms); it follows with rev-id, append-comm, rev3-id, rev-rev-is-rev, not proved
+Seq.op-generic-is-generic: not proved (the search saturated, _ ms)
+Seq.fold-rev-generic: not proved (the search saturated, _ ms); it follows with rev-id, append-comm, rev3-id, rev-rev-is-rev, rev-append-unexchanged, Seq.op-generic-is-generic, not proved
+read: admitted (owes its specification: round 5, by induction on the source: ccons round 5, cnil round 3, _ ms)
+Elem.append-m: proved (round 6, by induction on .l: ccons round 6, cnil round 5, _ ms)
+Elem.rrev-rev: proved (round 7, by induction on the source: ccons round 7, cnil round 3, _ ms)
+Cayley: admitted (owes assoc: round 9; unitL: round 7; unitR: round 7, _ ms)
+Seq.accumulate: proved (round 12, _ ms)
+acc-rev: proved (round 6, _ ms)
+Elem.racc-macc: proved (round 8, by induction on .l: ccons round 8, cnil round 5, _ ms)
+Elem.arev-rev: proved (round 4, _ ms)
+Elem.id-rev: not proved (the search saturated; induction on the source: ccons not proved, the search saturated, _ ms); it follows with rev-id, append-comm, rev3-id, rev-rev-is-rev, rev-append-unexchanged, Seq.op-generic-is-generic, Seq.fold-rev-generic, not proved
+Elem.raccw-macc: not proved (the search saturated; induction on .l: ccons not proved, the bound of 12 rounds was reached; induction on .r: ccons not proved, the search saturated, _ ms); it follows with rev-id, append-comm, rev3-id, rev-rev-is-rev, rev-append-unexchanged, Seq.op-generic-is-generic, Seq.fold-rev-generic, Elem.id-rev, not proved
+Elem.arevw-rev: not proved (the search saturated; induction on the source: ccons not proved, the search saturated, _ ms); it follows with rev-id, append-comm, rev3-id, rev-rev-is-rev, rev-append-unexchanged, Seq.op-generic-is-generic, Seq.fold-rev-generic, Elem.id-rev, Elem.raccw-macc, not proved

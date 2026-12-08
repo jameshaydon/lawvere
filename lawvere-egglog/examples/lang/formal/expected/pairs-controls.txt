@@ -1,0 +1,6 @@
+PS.proj-1-is-proj-2: not proved (the search saturated, _ ms)
+PS.pair-commutes: not proved (the search saturated, _ ms)
+PS.swap-is-identity: not proved (the search saturated, _ ms)
+PS.two-arrows-equal: not proved (the search saturated, _ ms)
+PS.copair-commutes: not proved (the search saturated, _ ms)
+PS.case-of-pairs-first: not proved (the search saturated, _ ms)

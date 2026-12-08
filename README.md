@@ -25,6 +25,8 @@ _Very work-in-progress_
 
 The Lawvere language (and the executable `bill`) is named after [William Lawvere](https://en.wikipedia.org/wiki/William_Lawvere).
 
+An experiment for a new version of the language, in which equations between arrows are proved by [egglog](https://github.com/egraphs-good/egglog), is in [lawvere-egglog/](lawvere-egglog/).
+
 ## Tutorial
 
 ### REPL

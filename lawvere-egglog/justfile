@@ -1,0 +1,15 @@
+# lawvere-egglog checks. `just quick` is the inner loop; `just check` is the gate. The test scripts
+# need egglog 3.0.0: scripts/build-egglog.sh, or LAWVERE_EGGLOG set to its binary.
+
+# Build the lawvere binary and the modules it uses
+quick:
+    lake build lawvere
+
+# Every target, then the pinned prove outputs with the differential check, then the lines of a
+# run stopped before its end, then the formal kernel's examples, then the certificates
+check:
+    lake build
+    scripts/test-prove.sh
+    scripts/test-stream.sh
+    scripts/test-formal.sh
+    scripts/test-certify.sh

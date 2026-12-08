@@ -1,0 +1,11 @@
+; rule-head-untyped: the pinned theories beside this file use an equation that holds at the
+; unit at arbitrary objects, and so derive the controls below. None of them may be certified.
+; The statements are those of examples/lang/emission-controls.lw.
+(alias B (variant (false (record)) (true (record))))
+(sketch S2 (ob A C) (ar f (-> A C)) (ar g (-> A C)))
+(theorem eta-unit both (X) (= (from (tuple X (record)) id) (tupling (1 .1) (2 (tupling)))))
+(theorem swap-unit (= (from (tuple (record) (record)) (tupling (1 .2) (2 .1))) id))
+(over S2
+  (theorem C-eta-unit-at-f (= (tupling (1 id) (2 f)) (tupling (1 id) (2 g))))
+  (theorem C-swap-unit-at-A (= (from (tuple A A) (tupling (1 .2) (2 .1))) id))
+  (theorem C-swap-unit-at-fg (= (tupling (1 f) (2 g)) (tupling (1 g) (2 f)))))

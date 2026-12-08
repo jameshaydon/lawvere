@@ -1,0 +1,18 @@
+; Lists as a data type of their parameter, append, and two theorems about it.
+; The statements are the unit and the associativity of append, append-nil and
+; append-assoc; append-swapped is a control, false, and refuted by a sample.
+
+(data List (X) (variant (nil (record)) (cons (record (head X) (tail (List X))))))
+
+(def append (X) (-> (record (l (List X)) (r (List X))) (List X))
+  (seq (tupling (1 .r) (2 .l)) (run (fold List (cases (nil ask) (cons cons))))))
+
+(theorem append-nil (X) (= (seq (tupling (l id) (r (seq (tupling) nil))) append) (from (List X) id)))
+
+(theorem append-assoc both (X)
+  (-> (record (l (record (l (List X)) (r (List X)))) (r (List X))) (List X))
+  (= (seq (tupling (l (seq .l append)) (r .r)) append)
+     (seq (tupling (l (seq .l .l)) (r (seq (tupling (l (seq .l .r)) (r .r)) append))) append)))
+
+(theorem append-swapped (X) (-> (record (l (List X)) (r (List X))) (List X))
+  (= (seq (tupling (l .r) (r .l)) append) append))

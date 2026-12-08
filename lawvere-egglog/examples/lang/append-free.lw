@@ -1,0 +1,22 @@
+; Lists over an object symbol, append, and two theorems about it.
+; The statements are the unit and the associativity of append, append-nil and
+; append-assoc; swapped is a control, false.
+
+(sketch ListAlg
+  (ob elem list)
+  (ar nil (-> (record) list))
+  (ar cons (-> (record (head elem) (tail list)) list)))
+
+(sketch Base (ob X))
+(host Base (ob X Int))
+
+(over Base
+  (data List (free ListAlg (elem X)) (at list))
+  (alias Two (record (l List) (r List)))
+  (def append (-> Two List)
+    (seq (tupling (1 .r) (2 .l)) (run (fold List (nil ask) (cons cons)))))
+  (theorem append-nil (= (seq (tupling (l id) (r (seq (tupling) nil))) append) id))
+  (theorem append-assoc both (-> (record (l Two) (r List)) List)
+    (= (seq (tupling (l (seq .l append)) (r .r)) append)
+       (seq (tupling (l (seq .l .l)) (r (seq (tupling (l (seq .l .r)) (r .r)) append))) append)))
+  (theorem append-swapped (= (seq (tupling (l .r) (r .l)) append) append)))

@@ -1,0 +1,7 @@
+; A regression test: the lines pinned under expected/ are what it checks.
+(sketch S (ob c x) (ar proj (-> (tuple c c) c)) (ar other (-> (tuple c c) c)) (ar gen (-> x c))
+  (law first (-> (tuple c c) c) (= proj .1)))
+(data T (X) (free S (x X)))
+(over S (theorem extra (-> (tuple c c) c) (= other .1)) (admit extra))
+(model UnderExtra (-> S S) (ar proj other))
+(over S (theorem independent (-> x c) (= gen gen)))

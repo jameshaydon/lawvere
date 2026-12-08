@@ -1,0 +1,27 @@
+; List algebras.
+(sketch ListAlg
+  (ob elem list)
+  (ar nil (-> (record) list))
+  (ar cons (-> (record (head elem) (tail list)) list)))
+
+; Maybe is an alias for a variant: no symbol is declared.
+; Its constructors are the injections of the variant.
+(over ListAlg
+  (alias Maybe (variant (none (record)) (some elem)))
+  ; into Maybe by an injection
+  (def noneA (-> (record) Maybe) none.)
+  (def someA (-> elem Maybe) some.)
+  (def headCons (-> (record (head elem) (tail Maybe)) Maybe) (seq .head some.))
+  ; out of Maybe by a case: the list with at most one element
+  (def single (-> elem list) (seq (tupling (head id) (tail (seq (tupling) nil))) cons))
+  (def toList (-> Maybe list) (cases (none nil) (some single)))
+  ; the variant between an injection and a case is found from the legs of the case
+  (def viaMaybe (-> elem list) (seq some. (cases (none nil) (some single))))
+  ; the order in which the fields of a record are written is not data
+  (def reorder (-> (record (head elem) (tail list)) (record (tail list) (head elem))) id)
+  ; a definition between records that only renames fields
+  (def rename (-> (record (head elem) (tail list)) (record (first elem) (rest list)))
+    (tupling (first .head) (rest .tail)))
+  ; a tuple is the record with the labels 1, 2, …
+  (def pair (-> (tuple elem list) (record (2 list) (1 elem))) id)
+  (def swap (-> (tuple elem list) (tuple list elem)) (tupling (1 .2) (2 .1))))

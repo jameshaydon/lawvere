@@ -1,0 +1,4 @@
+; Refused: a model named id.
+(sketch Pair (ob x) (ar a (-> x x)) (ar b (-> x x)))
+(model id (-> Pair Pair) (ob x x) (ar a b) (ar b a))
+(over Pair (theorem as-generic (-> x x) (= (at id a) a)))

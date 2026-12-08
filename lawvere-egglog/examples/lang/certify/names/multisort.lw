@@ -1,0 +1,7 @@
+; unread-constructor-fallback: a constructor of a data type defining two objects, not read,
+; named like an arrow symbol: refused, not read as the symbol.
+(sketch TwoSorts (ob L R) (ar a (-> (record) L)) (ar b (-> (record) R)))
+(sketch S (ob X) (ar D.b (-> (record) X)))
+(host S (ob X Int) (ar D.b 0))
+(over S (data D (free TwoSorts) (at (L Left) (R Right)))
+  (def selected (-> (record) Right) b))

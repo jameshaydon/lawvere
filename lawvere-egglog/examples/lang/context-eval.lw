@@ -1,0 +1,59 @@
+; Programs that read a context, run on samples: add-total, clamp and above. Each
+; arrow inside a run is in the context of the run's first component; ask reads it, and a model
+; of Pred whose predicate reads it makes filter at that predicate an arrow in the context.
+
+(data List (X) (variant (nil (record)) (cons (record (head X) (tail (List X))))))
+(alias Bool (variant (false (record)) (true (record))))
+
+(sketch Pred (ob X) (ar p (-> X Bool)))
+(over Pred
+  (def filter (-> (List X) (List X))
+    (fold List (cases
+      (nil nil)
+      (cons (seq (tupling (1 id) (2 (seq .head p)))
+                 (run (cases (true (seq ask cons)) (false (seq ask .tail))))))))))
+
+(sketch Arith
+  (ob int)
+  (ar zero (-> (record) int))
+  (ar add (-> (record (l int) (r int)) int))
+  (ar le (-> (record (l int) (r int)) Bool)))
+(host Arith (ob int Int) (ar zero 0) (ar add Int.add) (ar le Int.le))
+
+(over Arith
+  (def gt (-> (record (l int) (r int)) Bool) (seq le (cases (true false.) (false true.))))
+  (def max (-> (record (l int) (r int)) int) (seq (tupling (1 id) (2 le)) (run (cases (true (seq ask .r)) (false (seq ask .l))))))
+  (def min (-> (record (l int) (r int)) int) (seq (tupling (1 id) (2 le)) (run (cases (true (seq ask .l)) (false (seq ask .r))))))
+  (def sum (-> (List int) int) (fold List (cases (nil zero) (cons (seq (tupling (l .head) (r .tail)) add)))))
+  (def add-total (-> (List int) (List int))
+    (seq (tupling (1 sum) (2 id)) (run (map List (seq (tupling (l id) (r ask)) add)))))
+  (def clamp (-> (record (lo int) (hi int) (xs (List int))) (List int))
+    (seq (tupling (1 (tupling (lo .lo) (hi .hi))) (2 .xs))
+      (run (map List (seq (tupling (l (seq (tupling (l id) (r (seq ask .lo))) max)) (r (seq ask .hi))) min)))))
+  (def above (-> (record (t int) (xs (List int))) (List int))
+    (seq (tupling (1 .t) (2 .xs)) (run (at ((X int) (p (seq (tupling (l id) (r ask)) gt))) filter))))
+  (def l153 (-> (record) (List int))
+    (seq (tupling (head 1) (tail (seq (tupling (head 5) (tail (seq (tupling (head 3) (tail nil)) cons))) cons))) cons)))
+
+(eval Arith (seq l153 add-total))                                  ; 10 14 12
+(eval Arith (seq nil add-total))                                   ; nil
+(eval Arith (seq (tupling (lo 2) (hi 4) (xs l153)) clamp))         ; 2 4 3
+(eval Arith (seq (tupling (t 2) (xs l153)) above))                 ; 5 3
+(eval Arith (seq (tupling (t 0) (xs l153)) above))                 ; 1 5 3
+(eval Arith (seq (tupling (t 5) (xs l153)) above))                 ; nil
+
+; The same programs checked on samples and by the prover: add-total is a fold in a context, and
+; above at a threshold no item exceeds is empty at the empty list.
+(over Arith
+  ; Not inductive as it stands (the context is the sum of the whole list): the user states it at
+  ; any context first.
+  (theorem map-by-fold (-> (tuple int (List int)) (List int))
+    (= (run (map List (seq (tupling (l id) (r ask)) add)))
+       (run (fold List (cases (nil nil) (cons (seq (tupling (head (seq (tupling (l .head) (r ask)) add)) (tail .tail)) cons)))))))
+  (theorem add-total-by-fold
+    (= add-total
+       (seq (tupling (1 sum) (2 id))
+         (run (fold List (cases (nil nil) (cons (seq (tupling (head (seq (tupling (l .head) (r ask)) add)) (tail .tail)) cons))))))))
+  (theorem above-nil (-> (record (t int)) (List int)) (= (seq (tupling (t .t) (xs (seq (tupling) nil))) above) (seq (tupling) nil)))
+  (theorem C-above-is-id (= above .xs))
+  (theorem C-add-total-is-id (= add-total id)))

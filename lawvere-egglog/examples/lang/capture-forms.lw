@@ -1,0 +1,53 @@
+; Controls for an instance in place inside a law-dependent definition.
+; The captured-witness shape (a home-only, law-dependent w inside the caller's instance, the
+; source's X sent to B) in the emission forms the differential check does not generate:
+; contextual, context-reading image, uncurried, in an edge, in a declared model's image, nested.
+(alias B (variant (false (record)) (true (record))))
+(data Option (a) (variant (none (record)) (some a)))
+(dia E (vertex a (record)) (vertex b B) (edge a b true.) (edge a b false.))
+(sketch F (ob X)
+  (def nil (a) (-> (record) (Option a)) none)
+  (def forget (a) (-> (Option a) (record)) (tupling))
+  (def knil (a) (-> (record) (=> X (Option a))) (curry (seq (tupling) none)))
+  (def xnil (a) (-> X (Option a)) (seq (tupling) none)))
+(sketch F2 (ob X) (ar f (-> X X))
+  (def nil2 (a) (-> X (Option a)) (seq f (tupling) none)))
+(sketch G2 (ob Y) (ar g (-> (record) Y))
+  (def gd (-> (record) Y) g))
+(sketch Evil (ob X)
+  (law empty (-> X B) (= (seq (tupling) true.) (seq (tupling) false.)))
+  (def w (-> X (lim E)) (mediate (cone E (a (tupling)))))
+  (dia D (vertex a X) (vertex b B) (edge a b (seq w (leg E b))))
+  ; contextual, the image not reading the context
+  (def cnil (in B) (-> (record) (Option (lim D))) (at ((X B)) F.nil))
+  (theorem ctx-ok (-> (tuple B (record)) B) (= (seq (run cnil) (at ((X B)) F.forget) true.) (seq (tupling) true.)))
+  (theorem C-ctx (-> (tuple B (record)) B) (= (seq (run cnil) (at ((X B)) F.forget) true.) (seq (tupling) false.)))
+  ; contextual, an image reading the context
+  (theorem ctxr-ok (-> (tuple B B) B)
+    (= (seq (run (to (Option (lim D)) (at ((X B) (f ask)) F2.nil2))) (at ((X B)) F.forget) true.) (seq (tupling) true.)))
+  (theorem C-ctxr (-> (tuple B B) B)
+    (= (seq (run (to (Option (lim D)) (at ((X B) (f ask)) F2.nil2))) (at ((X B)) F.forget) true.) (seq (tupling) false.)))
+  ; uncurried
+  (theorem unc-ok (-> (record) B)
+    (= (seq (tupling (1 (to (=> B (Option (lim D))) (at ((X B)) F.knil))) (2 true.)) ev (at ((X B)) F.forget) true.) true.))
+  (theorem C-unc (-> (record) B)
+    (= (seq (tupling (1 (to (=> B (Option (lim D))) (at ((X B)) F.knil))) (2 true.)) ev (at ((X B)) F.forget) true.) false.))
+  ; in an edge
+  (dia D2 (vertex a B) (vertex b (Option (lim D))) (edge a b (at ((X B)) F.xnil)))
+  (def e2 (-> (lim D2) (record)) (seq (leg D2 b) (at ((X B)) F.forget)))
+  (theorem edge-ok (-> (lim D2) B) (= (seq e2 true.) (seq (tupling) true.)))
+  (theorem C-edge (-> (lim D2) B) (= (seq e2 true.) (seq (tupling) false.)))
+  (def m2 (-> B (lim D2)) (mediate (cone D2 (a id))))
+  (theorem edge-pt-ok (-> (record) B) (= (seq true. m2 e2 true.) true.))
+  (theorem C-edge-pt (-> (record) B) (= (seq true. m2 e2 true.) false.))
+  (theorem C-bool (-> (record) B) (= true. false.)))
+; in a declared model's image, and nested in an image of a model in place
+(model N (-> G2 Evil) (ob Y (Option (lim D))) (ar g (at ((X B)) F.nil)))
+(over Evil
+  (theorem model-ok (-> (record) B) (= (seq (at N gd) (at ((X B)) F.forget) true.) true.))
+  (theorem C-model (-> (record) B) (= (seq (at N gd) (at ((X B)) F.forget) true.) false.))
+  (theorem nested-ok (-> (record) B)
+    (= (seq (at ((Y (Option (lim D))) (g (at ((X B)) F.nil))) G2.gd) (at ((X B)) F.forget) true.) true.))
+  (theorem C-nested (-> (record) B)
+    (= (seq (at ((Y (Option (lim D))) (g (at ((X B)) F.nil))) G2.gd) (at ((X B)) F.forget) true.) false.))
+  (theorem C-bool2 (-> (record) B) (= true. false.)))

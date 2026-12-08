@@ -1,0 +1,43 @@
+; Checking interleaves with proving. A theorem's rule reaches the prover only once it is
+; proved; an admitted theorem is accepted without proof, and every verdict that needs it says
+; so; a theorem that follows only with one stated before it and not proved says so too; a
+; statement that fails on a sample is refuted, and the prover is not asked.
+
+(data List (X) (variant (nil (record)) (cons (record (head X) (tail (List X))))))
+(alias Bool (variant (false (record)) (true (record))))
+
+(def and (-> (record (l Bool) (r Bool)) Bool)
+  (seq (tupling (1 .r) (2 .l)) (run (cases (true ask) (false (seq (tupling) false.))))))
+
+(sketch Pred (ob X) (ar p (-> X Bool)))
+(over Pred
+  (def filter (-> (List X) (List X))
+    (fold List (cases
+      (nil nil)
+      (cons (seq (tupling (1 id) (2 (seq .head p)))
+                 (run (cases (true (seq ask cons)) (false (seq ask .tail))))))))))
+
+(extend Preds Pred (ar q (-> X Bool)))
+
+(over Preds
+  (theorem filter-and both (= (seq (at ((p q)) filter) filter) (at ((p (seq (tupling (l q) (r p)) and))) filter))))
+
+; True, and admitted rather than proved: filter-comm needs it, and says so.
+(theorem and-comm (= (seq (tupling (l .r) (r .l)) and) and))
+(admit and-comm)
+(over Preds
+  (theorem filter-comm (= (seq (at ((p q)) filter) filter) (seq filter (at ((p q)) filter)))))
+
+; False, and not refuted, since p has no host to run it: not proved. What follows from it
+; is not proved either, and is reported as resting on it.
+(over Pred
+  (theorem filter-is-id (= filter id))
+  (theorem filter-twice-is-id (= (seq filter filter) id)))
+
+; False, and refuted by a sample.
+(theorem and-is-left (= and .l))
+
+; False, and admitted: the next statement is then proved, and lists the admission.
+(theorem true-is-false (-> (record) Bool) (= true. false.))
+(admit true-is-false)
+(theorem and-is-right norule (= and .r))

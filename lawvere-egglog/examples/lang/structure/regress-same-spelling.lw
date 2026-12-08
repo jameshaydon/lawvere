@@ -1,0 +1,9 @@
+; A regression test: the lines pinned under expected/ are what it checks.
+(def same (X) (-> X X) id)
+(sketch Sub (ob a)
+  (law comm-pair (-> (tuple a a) (tuple a a)) (= (tupling (1 .2) (2 .1)) id))
+  (realises flip (-> (tuple a a) (tuple a a)) (code (tupling (1 .2) (2 .1))) (meaning same) (input id) (output id))
+  (project selected (use flip) (rep (tuple a a) (tuple a a) (read id) (store id))))
+(sketch Num (ob a))
+(host Num (ob a Int))
+(eval Num (seq (tupling (1 1) (2 2)) same))

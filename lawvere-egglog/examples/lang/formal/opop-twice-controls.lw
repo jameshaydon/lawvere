@@ -1,0 +1,18 @@
+; Two stated equations between functors that rewrite one word two ways, (seq Op Op)
+; to id and to Op. The first is proved; the second is not, nothing is typed through it, and the run
+; goes on: the statement after it is posed and proved.
+(sketch Monoid (ob c) (ar e (-> (record) c)) (ar m (-> (tuple c c) c))
+  (law assoc (-> (tuple c c c) c)
+    (= (seq (tupling (1 (seq (tupling (1 .1) (2 .2)) m)) (2 .3)) m)
+       (seq (tupling (1 .1) (2 (seq (tupling (1 .2) (2 .3)) m))) m)))
+  (law unitL (= (seq (tupling (1 (seq (tupling) e)) (2 id)) m) id))
+  (law unitR (= (seq (tupling (1 id) (2 (seq (tupling) e))) m) id)))
+(extend Seq Monoid (ob x) (ar gen (-> x c)))                     ; a monoid with elements named by x
+
+(functor Free (-> Base Seq) (free Seq x))                        ; the free monoid on its elements
+(functor List (-> Base Base) (seq Free c))                       ; lists: a left adjoint, then a leg
+(model Op (-> Seq Seq) (ar m (seq (tupling (1 .2) (2 .1)) m)))   ; the opposite: owes the three laws
+(theorem op-op (= (seq Op Op) id))
+(theorem op-op-is-op (= (seq Op Op) Op))
+(def rev (-> Free (seq Free Op)) (lift id))
+(theorem rev-rev (-> Free Free) (= (seq rev (map Op rev)) id))

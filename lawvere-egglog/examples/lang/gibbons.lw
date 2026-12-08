@@ -1,0 +1,97 @@
+; Gibbons' radix sort proved equal to tree sort, from source: both sorts are folds over the list
+; of fields into functions on lists of items (=> L L), the parameter that changes between calls;
+; partition by a field is filter at the predicate "the field equals b", a model of Pred that
+; reads a context. The library: append's laws and the four filter lemmas, over Pred, stated and
+; proved here; the user's statements: tree sort commutes with a filter, and stability. Then the
+; theorem, and the paper's chain through the intermediate tree: build the tree, then flatten.
+
+(data List (X) (variant (nil (record)) (cons (record (head X) (tail (List X))))))
+(data Tree (Y) (variant (leaf Y) (node (List (Tree Y)))))
+(alias Bool (variant (false (record)) (true (record))))
+
+(def and (-> (record (l Bool) (r Bool)) Bool)
+  (seq (tupling (1 .r) (2 .l)) (run (cases (true ask) (false (seq (tupling) false.))))))
+
+(def append (X) (-> (record (l (List X)) (r (List X))) (List X))
+  (seq (tupling (1 .r) (2 .l)) (run (fold List (cases (nil ask) (cons cons))))))
+
+(def concat (X) (-> (List (List X)) (List X))
+  (fold List (cases (nil nil) (cons (seq (tupling (l .head) (r .tail)) append)))))
+
+(theorem append-nil (X) (= (seq (tupling (l id) (r (seq (tupling) nil))) append) (from (List X) id)))
+(theorem append-assoc both (X)
+  (-> (record (l (record (l (List X)) (r (List X)))) (r (List X))) (List X))
+  (= (seq (tupling (l (seq .l append)) (r .r)) append)
+     (seq (tupling (l (seq .l .l)) (r (seq (tupling (l (seq .l .r)) (r .r)) append))) append)))
+
+; filter over the sketch of a predicate, and the four filter lemmas.
+(sketch Pred (ob X) (ar p (-> X Bool)))
+(over Pred
+  (def filter (-> (List X) (List X))
+    (fold List (cases
+      (nil nil)
+      (cons (seq (tupling (1 id) (2 (seq .head p)))
+                 (run (cases (true (seq ask cons)) (false (seq ask .tail))))))))))
+
+(extend Preds Pred (ar q (-> X Bool)))
+(over Preds
+  (theorem filter-and both (= (seq (at ((p q)) filter) filter) (at ((p (seq (tupling (l q) (r p)) and))) filter))))
+(theorem and-comm (= (seq (tupling (l .r) (r .l)) and) and))
+(over Preds
+  (theorem filter-comm (= (seq (at ((p q)) filter) filter) (seq filter (at ((p q)) filter)))))
+(over Pred
+  (theorem filter-append both
+    (= (seq append filter) (seq (tupling (l (seq .l filter)) (r (seq .r filter))) append)))
+  (theorem filter-concat both (= (seq concat filter) (seq (map List filter) concat))))
+
+; The discriminators: a field of each item at each d, the range of the field, its equality.
+(sketch Fields (ob A B D)
+  (ar field (-> (record (d D) (a A)) B))
+  (ar rng (-> (record) (List B)))
+  (ar eq (-> (record (l B) (r B)) Bool)))
+
+(over Fields
+  (alias L (List A))
+  ; The bucket of b at d: filter at the predicate "the field at d equals b", in that context.
+  (def bucket (in (record (d D) (b B))) (-> L L)
+    (at ((X A) (p (seq (tupling (l (seq (tupling (d (seq ask .d)) (a id)) field)) (r (seq ask .b))) eq))) filter))
+  ; The buckets of a list at d, one for each b of the range, in order.
+  (def ptn (-> (record (d D) (xs L)) (List L))
+    (seq (tupling (1 id) (2 (seq (tupling) rng)))
+      (run (map List (seq (tupling (1 (tupling (d (seq ask .d)) (b id))) (2 (seq ask .xs))) (run bucket))))))
+  ; Tree sort partitions by the first field and sorts each bucket by the others.
+  (def treesort (-> (List D) (=> L L))
+    (fold List (cases
+      (nil (curry .2))
+      (cons (curry (seq (tupling (1 (seq .1 .tail)) (2 id))
+        (run (seq (tupling (d (seq .1 .head)) (xs .2)) ptn (map List (seq (tupling (1 ask) (2 id)) ev)) concat))))))))
+  ; Radix sort sorts by the other fields, then partitions by the first.
+  (def radixsort (-> (List D) (=> L L))
+    (fold List (cases
+      (nil (curry .2))
+      (cons (curry (seq (tupling (d (seq .1 .head)) (xs (seq (tupling (1 (seq .1 .tail)) (2 .2)) ev))) ptn concat))))))
+  ; The paper's intermediate tree: built by the same fold, ending in node; flattened by a fold.
+  (def mktree (-> (List D) (=> L (Tree L)))
+    (fold List (cases
+      (nil (curry (seq .2 leaf)))
+      (cons (curry (seq (tupling (1 (seq .1 .tail)) (2 id))
+        (run (seq (tupling (d (seq .1 .head)) (xs .2)) ptn (map List (seq (tupling (1 ask) (2 id)) ev)) node))))))))
+  (def flatten (-> (Tree L) L) (fold Tree (cases (leaf id) (node concat)))))
+
+; The user's statement: tree sort commutes with a filter, at any predicate on the items.
+(extend Sorting Fields (ar p (-> A Bool)))
+(over Sorting
+  (theorem ts-filter (-> (tuple (List D) L) L)
+    (= (seq (tupling (1 (seq .1 treesort)) (2 (seq .2 (at ((X A) (p p)) filter)))) ev)
+       (seq (tupling (1 (seq .1 treesort)) (2 .2)) ev (at ((X A) (p p)) filter)))))
+
+; The stability lemma, the hand proof's other statement: partition after tree sort at the rest of
+; the fields is tree sort in each bucket. Proved here; not needed, and so not a rule.
+(over Fields
+  (theorem stability norule (-> (record (d D) (ds (List D)) (xs L)) (List L))
+    (= (seq (tupling (1 (seq .ds treesort)) (2 (seq (tupling (d .d) (xs .xs)) ptn))) (run (map List (seq (tupling (1 ask) (2 id)) ev))))
+       (seq (tupling (d .d) (xs (seq (tupling (1 (seq .ds treesort)) (2 .xs)) ev))) ptn))))
+
+(over Fields
+  (theorem gibbons (= treesort radixsort))
+  (theorem build-flatten (= (curry (seq (tupling (1 (seq .1 mktree)) (2 .2)) ev flatten)) treesort radixsort)))

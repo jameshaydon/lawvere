@@ -1,0 +1,38 @@
+; Reverse in the formal kernel: no
+; object variable. Lists are a functor, the free monoid followed by its carrier; reverse is the
+; homomorphism into the opposite that fixes the elements; the opposite twice is the identity, two
+; functors equal by their images.
+
+(sketch Monoid (ob c) (ar e (-> (record) c)) (ar m (-> (tuple c c) c))
+  (law assoc (-> (tuple c c c) c)
+    (= (seq (tupling (1 (seq (tupling (1 .1) (2 .2)) m)) (2 .3)) m)
+       (seq (tupling (1 .1) (2 (seq (tupling (1 .2) (2 .3)) m))) m)))
+  (law unitL (= (seq (tupling (1 (seq (tupling) e)) (2 id)) m) id))
+  (law unitR (= (seq (tupling (1 id) (2 (seq (tupling) e))) m) id)))
+(extend Seq Monoid (ob x) (ar gen (-> x c)))                     ; a monoid with elements named by x
+
+(functor Free (-> Base Seq) (free Seq x))                        ; the free monoid on its elements
+(functor List (-> Base Base) (seq Free c))                       ; lists: a left adjoint, then a leg
+(model Op (-> Seq Seq) (ar m (seq (tupling (1 .2) (2 .1)) m)))   ; the opposite: owes the three laws
+(theorem op-op (= (seq Op Op) id))                               ; two functors, equal by their images
+
+(def rev (-> Free (seq Free Op)) (lift id))                      ; the homomorphism that fixes the elements
+(theorem rev-rev (-> Free Free) (= (seq rev (map Op rev)) id))
+(theorem rev-rev-list (-> List List) (= (seq (map c rev) (map c rev)) id))
+
+(over Seq
+  (def fold (-> (seq x Free) id) (lift id))                      ; for every model, the fold of its own elements
+  (theorem rev-then-fold (-> (seq x Free) id) (= (seq (at x rev) (map Op (at Op fold))) fold)))
+
+(theorem rev-append (-> (tuple List List) List)
+  (= (seq (at Free m) (map c rev))
+     (seq (tupling (1 (seq .2 (map c rev))) (2 (seq .1 (map c rev)))) (at Free m))))
+(theorem rev-nil (-> (record) List) (= (seq (at Free e) (map c rev)) (at Free e)))
+(def single (-> id List) (at Free gen))
+(def cons (-> (tuple id List) List) (seq (tupling (1 (seq .1 single)) (2 .2)) (at Free m)))
+(theorem rev-cons (-> (tuple id List) List)
+  (= (seq cons (map c rev)) (seq (tupling (1 (seq .2 (map c rev))) (2 (seq .1 single))) (at Free m))))
+
+(sketch Arrow (ob a) (ob b) (ar f (-> a b)))                     ; a context with one arrow in it
+(over Arrow (theorem rev-natural (-> (seq a Free) (seq b Free Op))
+  (= (seq (map Free f) (at b rev)) (seq (at a rev) (map Op (map Free f))))))

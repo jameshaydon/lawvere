@@ -1,0 +1,30 @@
+; A rule direction whose right side has a component its left side does not match is no rule;
+; an induction hypothesis whose two sides each read a component the other does not has then
+; no rule either way, and holds as a fact at the generic element of its source. A theorem
+; stated both whose right-to-left direction is no rule says so.
+
+(data List (X) (variant (nil (record)) (cons (record (head X) (tail (List X))))))
+(data Nat () (variant (zero (record)) (succ Nat)))
+(def length (X) (-> (List X) Nat) (fold List (cases (nil zero) (cons (seq .tail succ)))))
+(def tag (X) (-> (tuple X (List X)) (List (tuple X X))) (run (map List (tupling (1 ask) (2 id)))))
+(def lenC (X) (-> (tuple X (List X)) Nat) (run (fold List (cases (nil (seq ask (tupling) zero)) (cons (seq .tail succ))))))
+
+; Each side reads a component, .x or .y, that the other does not.
+(theorem lenC-indep (X) (-> (record (x X) (y X) (w (List X))) Nat)
+  (= (seq (tupling (1 .x) (2 .w)) lenC) (seq (tupling (1 .y) (2 .w)) lenC)))
+(theorem untag-indep (X) (-> (record (x X) (y X) (w (List X))) (List X))
+  (= (seq (tupling (1 .x) (2 .w)) tag (map List .2)) (seq (tupling (1 .y) (2 .w)) tag (map List .2))))
+(theorem len-tag-indep (X) (-> (record (x X) (y X) (w (List X))) Nat)
+  (= (seq (tupling (1 .x) (2 .w)) tag length) (seq (tupling (1 .y) (2 .w)) tag length)))
+
+; Right to left, mul-zero-both would make (mul x zero) from zero for every x: no rule that way.
+(sketch Ring (ob r) (ar zero (-> (record) r)) (ar mul (-> (record (l r) (r r)) r))
+  (law mul-zero (= (seq (tupling (l id) (r (seq (tupling) zero))) mul) (seq (tupling) zero))))
+(over Ring
+  (theorem mul-zero-both both (= (seq (tupling (l id) (r (seq (tupling) zero))) mul) (seq (tupling) zero))))
+
+; False: not proved.
+(theorem untag-indep-wrong (X) (-> (record (x X) (y X) (w (List X))) (List X))
+  (= (seq (tupling (1 .x) (2 .w)) tag (map List .1)) (seq (tupling (1 .y) (2 .w)) tag (map List .1))))
+(theorem lenC-wrong (X) (-> (record (x X) (w (List X))) Nat)
+  (= (seq (tupling (1 .x) (2 .w)) lenC) (seq (tupling) zero)))

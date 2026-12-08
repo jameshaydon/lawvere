@@ -1,0 +1,26 @@
+; Naturals with a unary successor.
+; The values are pinned in LawvereNext/Lang/EvalTests.lean. The constructors zero and succ share
+; their names with a symbol and a definition of Arith: each use is told apart by its ends.
+
+(sketch Arith
+  (ob int)
+  (ar zero (-> (record) int))
+  (ar one (-> (record) int))
+  (ar add (-> (record (l int) (r int)) int))
+  (ar le (-> (record (l int) (r int)) (variant (false (record)) (true (record)))))
+  (def succ (-> int int) (seq (tupling (l id) (r (seq (tupling) one))) add)))
+
+(host Arith (ob int Int) (ar zero 0) (ar one 1) (ar add Int.add) (ar le Int.le))
+
+(sketch NatAlg (ob nat) (ar zero (-> (record) nat)) (ar succ (-> nat nat)))
+
+(over Arith
+  (data Nat (free NatAlg) (at nat))
+  (def two (-> (record) Nat) (seq zero succ succ))
+  (def count (-> Nat int) (fold Nat (zero zero) (succ (seq (tupling (l id) (r (seq (tupling) one))) add))))
+  (def double (-> Nat Nat) (fold Nat (zero zero) (succ (seq succ succ)))))
+
+(eval Arith two)                       ; nat-two
+(eval Arith (seq two count))           ; nat-count
+(eval Arith (seq two double))          ; nat-double, as a natural
+(eval Arith (seq two double count))    ; nat-double, counted

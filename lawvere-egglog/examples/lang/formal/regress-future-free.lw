@@ -1,0 +1,5 @@
+; A free functor declared after a theorem is not in the theorem's theory.
+(theorem past (-> id id) (= id id))
+(sketch Later (ob x c) (ar gen (-> x c)))
+(functor Free (-> Base Later) (free Later x))
+(theorem present (-> id id) (= id id))

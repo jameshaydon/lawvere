@@ -1,0 +1,5 @@
+; A law of an extension on closed objects, which no model satisfies,
+; must not hold where only the sketch it extends has a model.
+(sketch Plain (ob x) (law refl (-> x x) (= id id)))
+(extend Degenerate Plain (law coincide (-> (record) (variant (l (record)) (r (record)))) (= l. r.)))
+(over Plain (theorem in-plain (-> x (variant (l (record)) (r (record)))) (= (seq (tupling) l.) (seq (tupling) r.))))

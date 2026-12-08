@@ -1,0 +1,37 @@
+; False controls of the rest of reverse.lw: each well typed and false, none may be proved, each
+; search must end. The true part repeated: the declarations of reverse.lw down to rev-rev-list.
+(sketch Monoid (ob c) (ar e (-> (record) c)) (ar m (-> (tuple c c) c))
+  (law assoc (-> (tuple c c c) c)
+    (= (seq (tupling (1 (seq (tupling (1 .1) (2 .2)) m)) (2 .3)) m)
+       (seq (tupling (1 .1) (2 (seq (tupling (1 .2) (2 .3)) m))) m)))
+  (law unitL (= (seq (tupling (1 (seq (tupling) e)) (2 id)) m) id))
+  (law unitR (= (seq (tupling (1 id) (2 (seq (tupling) e))) m) id)))
+(extend Seq Monoid (ob x) (ar gen (-> x c)))                     ; a monoid with elements named by x
+
+(functor Free (-> Base Seq) (free Seq x))                        ; the free monoid on its elements
+(functor List (-> Base Base) (seq Free c))                       ; lists: a left adjoint, then a leg
+(model Op (-> Seq Seq) (ar m (seq (tupling (1 .2) (2 .1)) m)))   ; the opposite: owes the three laws
+(theorem op-op (= (seq Op Op) id))                               ; two functors, equal by their images
+
+(def rev (-> Free (seq Free Op)) (lift id))                      ; the homomorphism that fixes the elements
+(theorem rev-rev (-> Free Free) (= (seq rev (map Op rev)) id))
+(theorem rev-rev-list (-> List List) (= (seq (map c rev) (map c rev)) id))
+(over Seq
+  (def fold (-> (seq x Free) id) (lift id))
+  ; reverse, then the fold, is not the fold for a monoid that may not be commutative
+  (theorem rev-then-fold (-> (seq x Free c) c) (= (seq (map c (at x rev)) (map c fold)) (map c fold))))
+; the reverses of an append, not exchanged
+(theorem rev-append-unswapped (-> (tuple List List) List)
+  (= (seq (at Free m) (map c rev))
+     (seq (tupling (1 (seq .1 (map c rev))) (2 (seq .2 (map c rev)))) (at Free m))))
+(def single (-> id List) (at Free gen))
+(def cons (-> (tuple id List) List) (seq (tupling (1 (seq .1 single)) (2 .2)) (at Free m)))
+; the element kept in front
+(theorem rev-cons-in-front (-> (tuple id List) List)
+  (= (seq cons (map c rev)) (seq (tupling (1 (seq .1 single)) (2 (seq .2 (map c rev)))) (at Free m))))
+; reverse of a list with one element is the empty list
+(theorem rev-single-is-nil (-> id List) (= (seq single (map c rev)) (seq (tupling) (at Free e))))
+(sketch Parallel (ob a) (ob b) (ar f (-> a b)) (ar f2 (-> a b)))
+; naturality along another arrow
+(over Parallel (theorem rev-natural-other (-> (seq a Free) (seq b Free Op))
+  (= (seq (map Free f) (at b rev)) (seq (at a rev) (map Op (map Free f2))))))

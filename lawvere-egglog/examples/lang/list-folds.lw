@@ -1,0 +1,38 @@
+; Lists of integers as a data type, and folds out of it.
+; The values are pinned in LawvereNext/Lang/EvalTests.lean.
+
+(sketch Arith
+  (ob int)
+  (ar zero (-> (record) int))
+  (ar one (-> (record) int))
+  (ar add (-> (record (l int) (r int)) int))
+  (ar le (-> (record (l int) (r int)) (variant (false (record)) (true (record)))))
+  (def succ (-> int int) (seq (tupling (l id) (r (seq (tupling) one))) add)))
+
+(host Arith (ob int Int) (ar zero 0) (ar one 1) (ar add Int.add) (ar le Int.le))
+
+(sketch ListAlg
+  (ob elem list)
+  (ar nil (-> (record) list))
+  (ar cons (-> (record (head elem) (tail list)) list)))
+
+(over Arith
+  (data List (free ListAlg (elem int)) (at list))
+  (def xs (-> (record) List)
+    (seq (tupling (head 1) (tail (seq (tupling (head 2) (tail (seq (tupling (head 3) (tail (seq (tupling) nil))) cons))) cons))) cons))
+  (def sum (-> List int) (fold List (nil zero) (cons (seq (tupling (l .head) (r .tail)) add))))
+  (def length (-> List int) (fold List (nil zero) (cons (seq .tail succ))))
+  (def head (-> List (variant (none (record)) (some int))) (fold List (nil none.) (cons (seq .head some.))))
+  (def mapSucc (-> List List)
+    (fold List (nil nil) (cons (seq (tupling (head (seq .head succ)) (tail .tail)) cons))))
+  (def sumSucc (-> List int)
+    (fold List (nil zero) (cons (seq (tupling (l (seq .head succ)) (r .tail)) add)))))
+
+(eval Arith xs)                      ; list-literal
+(eval Arith (seq xs sum))            ; list-sum
+(eval Arith (seq xs length))         ; list-length
+(eval Arith (seq xs head))           ; list-head
+(eval Arith (seq nil head))          ; list-head-nil
+(eval Arith (seq xs mapSucc))        ; list-map-succ
+(eval Arith (seq xs mapSucc sum))    ; list-fold-seq
+(eval Arith (seq xs sumSucc))        ; list-fusion

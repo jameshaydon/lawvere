@@ -1,0 +1,12 @@
+; Six false controls of products and sums, from source: none may be proved, each search
+; must end. Read with lawvere prove --formal.
+(sketch PS (ob a b z c)
+  (ar f (-> z a)) (ar f2 (-> z a)) (ar p (-> a c)) (ar q (-> b c)) (ar p2 (-> a c)))
+(over PS
+  (theorem proj-1-is-proj-2 (-> (tuple a a) a) (= .1 .2))
+  (theorem pair-commutes (-> z (tuple a a)) (= (tupling (1 f) (2 f2)) (tupling (1 f2) (2 f))))
+  (theorem swap-is-identity (-> (tuple a a) (tuple a a)) (= (tupling (1 .2) (2 .1)) id))
+  (theorem two-arrows-equal (-> z a) (= f f2))
+  (theorem copair-commutes (-> (variant (1 a) (2 a)) c) (= (cases (1 p) (2 p2)) (cases (1 p2) (2 p))))
+  (theorem case-of-pairs-first (-> (variant (1 a) (2 b)) c)
+    (= (seq (to (tuple c (variant (1 a) (2 b))) (cases (1 (tupling (1 p) (2 1.))) (2 (tupling (1 q) (2 2.))))) .1) (cases (1 p2) (2 q)))))

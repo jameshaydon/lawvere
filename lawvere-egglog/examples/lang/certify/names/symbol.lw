@@ -1,0 +1,11 @@
+; free-constructor-symbol-capture: arrow symbols named T.zero and T.one beside the
+; constructors zero and one of the free data type T: the name is refused, not read as the symbols.
+(sketch TwoF (ob sort) (ar zero (-> (record) sort)) (ar one (-> (record) sort)))
+(sketch S (ob X)
+  (ar T.zero (-> (record) X)) (ar T.one (-> (record) X))
+  (law same (-> (record) X) (= T.zero T.one))
+  (theorem known (-> (record) X) (= T.zero T.one)))
+(host S (ob X Int) (ar T.zero 0) (ar T.one 0))
+(over S
+  (data T (free TwoF) (at (sort T)))
+  (theorem distinct (-> (record) T) (= zero one)))

@@ -1,0 +1,11 @@
+; The two-sorted core syntax: expressions and tests over integers and booleans.
+; Its laws are checked as stated; nothing is evaluated here.
+(sketch Core
+  (ob int bool expr test)
+  (ar lit (-> (tuple int) expr))
+  (ar zero (-> (record) expr))
+  (ar add (-> (record (l expr) (r expr)) expr))
+  (ar choose (-> (record (cond test) (yes expr) (no expr)) expr))
+  (ar truth (-> (tuple bool) test))
+  (ar le (-> (record (l expr) (r expr)) test))
+  (ar both (-> (record (l test) (r test)) test)))

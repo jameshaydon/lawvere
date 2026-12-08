@@ -1,0 +1,96 @@
+; Controls for reverse.lw: false statements in the same theory, none of which may be proved, and a
+; model whose associativity is false, which may not be admitted nor anything that uses it run.
+
+(sketch Monoid (ob c) (ar e (-> (record) c)) (ar m (-> (tuple c c) c))
+  (law assoc (-> (tuple c c c) c)
+    (= (seq (tupling (1 (seq (tupling (1 .1) (2 .2)) m)) (2 .3)) m)
+       (seq (tupling (1 .1) (2 (seq (tupling (1 .2) (2 .3)) m))) m)))
+  (law unitL (= (seq (tupling (1 (seq (tupling) e)) (2 id)) m) id))
+  (law unitR (= (seq (tupling (1 id) (2 (seq (tupling) e))) m) id)))
+(extend Seq Monoid (ob x) (ar gen (-> x c)))
+(data List (X) (free Seq (x X)))
+(model Op (-> Seq Seq) (ar m (seq (tupling (1 .2) (2 .1)) m)))
+(over Seq (def opfold (-> (List x) c) (fold List Op)))
+(def rev (X) (-> (List X) (List X)) (at (List X) opfold))
+
+; reverse is the identity
+(theorem rev-id (X) (-> (List X) (List X)) (= rev id))
+; append is commutative
+(theorem append-comm (X) (-> (tuple (List X) (List X)) (List X)) (= List.m (seq (tupling (1 .2) (2 .1)) List.m)))
+
+; a multiplication that is not associative: a, b to a a b
+(model Bad (-> Seq Seq) (ar m (seq (tupling (1 .1) (2 (seq (tupling (1 .1) (2 .2)) m))) m)))
+; a fold into it: over every monoid, and at the lists
+(over Seq (theorem bad-fold (-> (List x) c) (= (fold List Bad) (fold List id))))
+(def badfold (X) (-> (List X) (List X)) (at (List X) (fold List Bad)))
+(theorem badfold-id (X) (-> (List X) (List X)) (= badfold id))
+
+; Controls about reverse, from source: none proved, each search saturating.
+(theorem rev3-id (X) (-> (List X) (List X)) (= (seq rev rev rev) id))
+(theorem rev-rev-is-rev (X) (-> (List X) (List X)) (= (seq rev rev) rev))
+(theorem rev-append-unexchanged (X) (-> (tuple (List X) (List X)) (List X))
+  (= (seq List.m rev) (seq (tupling (1 (seq .1 rev)) (2 (seq .2 rev))) List.m)))
+; the generic monoid its own opposite
+(over Seq (theorem op-generic-is-generic (-> (tuple c c) c) (= (seq (tupling (1 .2) (2 .1)) m) m)))
+; the fold of a reverse into a generic monoid is the fold
+(over Seq (theorem fold-rev-generic (-> (List x) c) (= (seq rev (fold List id)) (fold List id))))
+
+
+; The realisations, repeated: the programs, the reading map and the true squares, in which the wrong programs are asked.
+(data CList (X) (variant (cnil (record)) (ccons (record (head X) (tail (CList X))))))
+(def append (X) (-> (record (l (CList X)) (r (CList X))) (CList X))
+  (seq (tupling (1 .r) (2 .l)) (run (fold CList (cases (cnil ask) (ccons ccons))))))
+(def csingle (X) (-> X (CList X)) (seq (tupling (head id) (tail (seq (tupling) cnil))) ccons))
+; the recursive program: the reverse of the tail, with the head at the end
+(def rrev (X) (-> (CList X) (CList X))
+  (fold CList (cnil cnil) (ccons (seq (tupling (l .tail) (r (seq .head csingle))) append))))
+; the accumulator program: a fold into functions of the accumulator, moving one element onto it
+(def racc (X) (-> (CList X) (=> (CList X) (CList X)))
+  (fold CList (cnil (curry .2))
+    (ccons (curry (seq (tupling (1 (seq .1 .tail)) (2 (seq (tupling (head (seq .1 .head)) (tail .2)) ccons))) ev)))))
+(def arev (X) (-> (CList X) (CList X)) (seq (tupling (1 racc) (2 (seq (tupling) cnil))) ev))
+
+; the reading map, a strategy over the sketch: each element in front, bracketed to the right
+(over Seq (def readS (-> (CList x) c) (fold CList (cnil e) (ccons (seq (tupling (1 (seq .head gen)) (2 .tail)) m)))))
+(def read (X) (-> (CList X) (List X)) (at (List X) readS))
+
+; the parameter of the squares: an object symbol
+(sketch Elem (ob X))
+(over Elem
+  (realises append-m (-> (record (l (CList X)) (r (CList X))) (List X)) (code append) (meaning List.m) (input (tupling (1 (seq .l read)) (2 (seq .r read)))) (output read))
+  (realises rrev-rev (-> (CList X) (List X)) (code rrev) (meaning rev) (input read) (output read)))
+
+; The meaning the accumulator realises: the fold into the endofunctions, each element acting by
+; multiplication on the right; at the opposite of the lists, "put it in front".
+(over Seq
+  (def rmul (-> c (=> c c)) (curry (seq (tupling (1 .2) (2 .1)) m)))
+  (def then (-> (tuple (=> c c) (=> c c)) (=> c c))
+    (curry (seq (tupling (1 (seq .1 .2)) (2 (seq (tupling (1 (seq .1 .1)) (2 .2)) ev))) ev))))
+(model Cayley (-> Seq Seq) (ob c (=> c c)) (ar e (curry .2)) (ar m then) (ar gen (seq gen rmul)))
+; the accumulator theorem, for every monoid: the fold into the endofunctions is the fold, then
+; multiplication on the right
+(over Seq (theorem accumulate (-> (List x) (=> c c)) (= (fold List Cayley) (seq (fold List id) rmul))))
+(def macc (X) (-> (List X) (=> (List X) (List X))) (at (seq Op (List X)) (fold List Cayley)))
+; at the empty accumulator it is reverse: the theorem at the opposite of the lists
+(theorem acc-rev (X) (-> (List X) (List X)) (= (seq (tupling (1 macc) (2 (seq (tupling) List.e))) ev) rev))
+(over Elem
+  (realises racc-macc (-> (record (l (CList X)) (r (CList X))) (List X))
+    (code (seq (tupling (1 (seq .l racc)) (2 .r)) ev))
+    (meaning (seq (tupling (1 (seq .1 macc)) (2 .2)) ev))
+    (input (tupling (1 (seq .l read)) (2 (seq .r read)))) (output read))
+  (realises arev-rev (-> (CList X) (List X)) (code arev) (meaning rev) (input read) (output read)))
+
+; Controls of the realisations: a wrong program for each, which may not be accepted as a realisation.
+; the identity as the recursive program
+(over Elem (realises id-rev (-> (CList X) (List X)) (code id) (meaning rev) (input read) (output read)))
+; the accumulator that puts each element at the wrong end of the accumulator
+(def raccw (X) (-> (CList X) (=> (CList X) (CList X)))
+  (fold CList (cnil (curry .2))
+    (ccons (curry (seq (tupling (1 (seq .1 .tail)) (2 (seq (tupling (l .2) (r (seq .1 .head csingle))) append))) ev)))))
+(def arevw (X) (-> (CList X) (CList X)) (seq (tupling (1 raccw) (2 (seq (tupling) cnil))) ev))
+(over Elem
+  (realises raccw-macc (-> (record (l (CList X)) (r (CList X))) (List X))
+    (code (seq (tupling (1 (seq .l raccw)) (2 .r)) ev))
+    (meaning (seq (tupling (1 (seq .1 macc)) (2 .2)) ev))
+    (input (tupling (1 (seq .l read)) (2 (seq .r read)))) (output read))
+  (realises arevw-rev (-> (CList X) (List X)) (code arevw) (meaning rev) (input read) (output read)))

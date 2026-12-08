@@ -1,0 +1,148 @@
+; Controls of the emitter: false statements, each of which an unsound emission would prove.
+; Some are refuted by a sample; none may be proved. With them, true
+; statements of the same shapes, which must still be proved.
+
+(alias B (variant (false (record)) (true (record))))
+(alias BB (tuple B B))
+
+(def flip (-> B B) (cases (false true.) (true false.)))
+
+; unit-run: a run in the empty context reads the input after .2.
+(def pull (-> (tuple (record) BB) B) (run .1))
+(theorem C-unit-run (-> (record) B)
+  (= (seq (tupling (1 (tupling)) (2 (tupling (1 true.) (2 false.)))) pull)
+     (seq (tupling (1 (tupling)) (2 (tupling (1 false.) (2 false.)))) pull)))
+
+; specialized-context: a definition in a context X used at X the unit.
+(def pick (X) (in X) (-> (tuple B (tuple B X)) B) .1)
+(def yes (-> (record) B) (seq (tupling (1 true.) (2 (tupling (1 false.) (2 (tupling))))) pick))
+(def no (-> (record) B) (seq (tupling (1 false.) (2 (tupling (1 false.) (2 (tupling))))) pick))
+(theorem C-specialized-context (= yes no))
+(theorem yes-is-true (= yes true.))
+
+; double-weakening: a model in a context whose images do not read it.
+(sketch S (ob X) (ar p (-> X B)))
+(over S (def sel (-> X B) p))
+(def sel1 (in B) (-> BB B) (at ((X BB) (p .1)) sel))
+(theorem C-double-weakening (-> (record) B)
+  (= (seq (tupling (1 true.) (2 (tupling (1 true.) (2 false.)))) (run sel1))
+     (seq (tupling (1 true.) (2 (tupling (1 false.) (2 false.)))) (run sel1))))
+(theorem sel1-is-first (-> (tuple B BB) B) (= (run sel1) (seq .2 .1)))
+
+; specialized-result: a definition with a polymorphic target used at an exponential.
+(def first (A Z) (-> (tuple A Z) A) .1)
+(def choose-id (-> (record) (=> B B)) (seq (tupling (1 (curry .2)) (2 (to B false.))) first))
+(theorem C-specialized-result (-> (record) B)
+  (= (seq (tupling (1 choose-id) (2 true.)) ev) (seq (tupling (1 choose-id) (2 false.)) ev)))
+(theorem choose-id-gives-id (-> B B) (= (seq (tupling (1 (seq (tupling) choose-id)) (2 id)) ev) id))
+
+; wrong-stage: an uncurried composite compares from the source and the argument.
+(def same (-> BB B) (seq (tupling (1 .2) (2 .1)) (run (cases (true ask) (false (seq ask flip))))))
+(def both (-> BB B) (seq (tupling (1 .2) (2 .1)) (run (cases (true ask) (false (seq (tupling) false.))))))
+(def k (-> (tuple BB B) B) (seq (tupling (1 (seq .1 same)) (2 .2)) both))
+(theorem k-diagonal (-> BB B) (= (seq (tupling (1 (tupling (1 .1) (2 .1))) (2 .2)) k) .2))
+(theorem C-wrong-stage (-> BB (=> B B)) (= (seq (tupling (1 (tupling)) (2 (tupling))) (curry .2)) (curry k)))
+
+; product-under-map: a parameter in a product under another data type is mapped.
+(data Box (X Y) (variant (box (tuple X Y))))
+(data Tree (X) (variant (leaf X) (node (Box (tuple X X) (Tree X)))))
+(def input (-> (record) (Tree B)) (seq (tupling (1 (tupling (1 true.) (2 true.))) (2 (seq true. leaf))) box node))
+(def wrong (-> (record) (Tree B)) (seq (tupling (1 (tupling (1 true.) (2 true.))) (2 (seq false. leaf))) box node))
+(def right (-> (record) (Tree B)) (seq (tupling (1 (tupling (1 false.) (2 false.))) (2 (seq false. leaf))) box node))
+(theorem C-product-under-map (-> (record) (Tree B)) (= (seq input (map Tree flip)) wrong))
+(theorem product-under-map (-> (record) (Tree B)) (= (seq input (map Tree flip)) right))
+
+; Reflexivity at a function into functions: two closures are not compared on samples.
+(theorem curry-refl (-> (record) (=> B (=> B B))) (= (curry (curry .2)) (curry (curry .2))))
+
+; A unit field of a constructor: the induction step has a symbol for it.
+(data N (X) (variant (z X) (s (tuple (record) (N X)))))
+(def cp (X) (-> (N X) (N X)) (fold N (cases (z z) (s s))))
+(theorem cp-id (X) (-> (N X) (N X)) (= cp id))
+
+; A chain with a refuted step says nothing of its ends.
+(theorem broken-chain (-> (record) B) (= true. false. true.))
+
+; Controls of the rule recipe.
+; rule-head-untyped: a statement true at the unit is not a rule at every object.
+(sketch S2 (ob A C) (ar f (-> A C)) (ar g (-> A C)))
+(theorem eta-unit both (X) (= (from (tuple X (record)) id) (tupling (1 .1) (2 (tupling)))))
+(theorem swap-unit (= (from (tuple (record) (record)) (tupling (1 .2) (2 .1))) id))
+(over S2
+  (theorem C-eta-unit-at-f (= (tupling (1 id) (2 f)) (tupling (1 id) (2 g))))
+  (theorem C-swap-unit-at-A (= (from (tuple A A) (tupling (1 .2) (2 .1))) id))
+  (theorem C-swap-unit-at-fg (= (tupling (1 f) (2 g)) (tupling (1 g) (2 f)))))
+
+; rule-drops-unused-component: a law out of a product does not hold where a component is empty.
+(sketch Zs (ob A C Z) (ar f (-> A C)) (ar g (-> A C))
+  (law fg (-> (tuple A Z) C) (= (seq .1 f) (seq .1 g))))
+(over Zs (theorem C-fg-without-Z (= f g)))
+(data Void () (variant (loop Void)))
+(sketch Vs (ob A) (ar f (-> A A)) (ar g (-> A A)) (law dummy (= (seq f f) (seq f f))))
+(over Vs
+  (theorem beside-void (-> (tuple A Void) A) (= (seq .1 f) (seq .1 g)))
+  (theorem C-fg-from-void (= f g)))
+
+; runat-mixed-images: a model in a context with one image that reads it and one that does not.
+(sketch Two (ob X Y) (ar p (-> X Y)) (ar q (-> X Y)))
+(over Two (def two (-> X (tuple Y Y)) (tupling (1 p) (2 q))))
+(sketch W (ob E C))
+(over W
+  (def d1 (in E) (-> (tuple E C) (tuple E E)) (at ((X (tuple E C)) (Y E) (p ask) (q .1)) two))
+  (theorem mixed-images (-> (tuple E (tuple E C)) (tuple E E)) (= (run d1) (tupling (1 .1) (2 (seq .2 .1)))))
+  (theorem C-mixed-images (-> (tuple E (tuple E C)) (tuple E E)) (= (run d1) (tupling (1 .1) (2 .1)))))
+
+; unit-pattern-wildcard: an arrow into the unit on a rule's left side is
+; an arrow into the unit, not any arrow.
+(theorem pair-unit-refl (-> B (tuple B (record))) (= (tupling (1 id) (2 (tupling))) (tupling (1 id) (2 (tupling)))))
+(theorem C-unit-pattern-wildcard (-> (record) (tuple B B)) (= (tupling (1 true.) (2 true.)) (tupling (1 true.) (2 false.))))
+
+; missing-model-witness: a theorem at every model of a free sketch is
+; used only where the sketch has a model; here A must be empty.
+(def yes0 (X) (-> X B) (seq (tupling) true.))
+(def no0 (X) (-> X B) (seq (tupling) false.))
+(def first0 (X Y) (-> (tuple X Y) X) .1)
+(theorem vacuity (X) (-> (tuple X Void) B) (= (seq .1 yes0) (seq .1 no0)))
+(sketch Local (ob A) (ar witness (-> A Void)))
+(over Local (theorem collapse (-> A B) (= yes0 (seq (tupling (1 id) (2 witness)) first0 yes0) no0)))
+; erased-model-pattern: the witness is looked for on the rule's left side as matched, after the
+; projection has erased it.
+(over Local (theorem collapse-erased (-> A B) (= (seq (tupling (1 id) (2 witness)) .1 yes0) no0)))
+(theorem C-missing-model-witness (-> (record) B) (= yes0 no0))
+
+; staged-head-witness: an arrow at another stage, under At, is no witness that a component has
+; a point; the dead arm reaches Void only through a fold in a context.
+(data N1 () (variant (z1 (record))))
+(def build (in Void) (-> N1 Void) (fold N1 (cases (z1 ask))))
+(def visit (-> Void Void) (seq (tupling (1 id) (2 (seq (tupling) z1))) (run build)))
+(alias LD (variant (live (record)) (dead Void)))
+(theorem C-staged-head-witness (-> LD B)
+  (= (cases (live yes0) (dead (seq visit yes0))) (cases (live no0) (dead (seq visit yes0)))))
+
+; foreign-sketch-laws: the laws of a sketch are hypotheses about its symbols, not facts outside it.
+(sketch Away (law inconsistent (-> (record) B) (= true. false.)))
+(theorem C-foreign-sketch-law (-> (record) B) (= true. false.))
+
+; model-body-capture: the expression of `at` is read in the model's source, whatever the target
+; names; here the target has a definition named like the source's symbol.
+(sketch S3 (ar p3 (-> (record) B)))
+(sketch T3 (def p3 (-> (record) B) false.))
+(model M3 (-> S3 T3) (ar p3 true.))
+(over T3
+  (theorem C-model-body-capture (-> (record) B) (= (at M3 p3) false.))
+  (theorem model-body (-> (record) B) (= (at M3 p3) true.)))
+
+; More: a field holding a parameter under another data type is read
+; through that data type's action; a reindexed arrow that does not read its context; a rule
+; whose right side has a symbol its left side does not match is no rule.
+(data List0 (X) (variant (nil0 (record)) (cons0 (record (head X) (tail (List0 X))))))
+(data Trie (X) (variant (end (record)) (more (record (key (List0 X)) (rest (Trie X))))))
+(def cpT (X) (-> (Trie X) (Trie X)) (fold Trie (cases (end end) (more more))))
+(theorem cpT-id (X) (-> (Trie X) (Trie X)) (= cpT id))
+(theorem map-trie-id (-> (Trie B) (Trie B)) (= (map Trie (to B id)) id))
+(def t5 (-> (tuple BB B) B) (run (sub .1 flip)))
+(theorem sub-closed-body (= t5 (seq .2 flip)))
+(sketch SA (ob X) (ar p (-> X B)) (ar q (-> X B)))
+(over SA (theorem absorb both (= (seq (tupling (1 p) (2 q)) first) p)))
+(sketch SV (ob X Y W) (ar c (-> (record) Y)) (ar d (-> (record) W)) (ar q (-> Y B)) (ar q2 (-> W B)))
+(over SV (theorem C-unmatched-symbol (= (seq c q) (seq d q2))))

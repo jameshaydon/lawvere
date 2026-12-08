@@ -1,0 +1,80 @@
+; An application of a definition at a model in place is a reference made where it is written: the
+; objects found for the definition's variables are the caller's, and only the definition's own
+; symbols are read through the model. Here the caller's objects are named like the source's.
+(alias B (variant (false (record)) (true (record))))
+(data Option (a) (variant (none (record)) (some a)))
+(dia E (vertex a (record)) (vertex b B) (edge a b true.) (edge a b false.))
+(sketch Witness (ar pt (-> B (lim E)))
+  (theorem empty-elim (-> (record) B) (= true. (seq true. pt (leg E b)) false.)))
+(sketch F (ob X)
+  (def nil (a) (-> (record) (Option a)) none)
+  (def forget (a) (-> (Option a) (record)) (tupling))
+  (def poly (a) (-> a a) id)
+  (def konst (a) (-> a (=> X a)) (curry .1)))
+; Were it read in F with X at B, the caller's (lim D) would be a limit over B, and Evil's
+; home-only w a witness there: true = false on the unit.
+(sketch Evil (ob X)
+  (law empty (-> X B) (= (seq (tupling) true.) (seq (tupling) false.)))
+  (def w (-> X (lim E)) (mediate (cone E (a (tupling)))))
+  (dia D (vertex a X) (vertex b B) (edge a b (seq w (leg E b))))
+  (theorem C-bool-before (-> (record) B) (= true. false.))
+  (theorem capture-ok (-> (record) B)
+    (= (seq (to (Option (lim D)) (at ((X B)) F.nil)) (at ((X B)) F.forget) true.) true.))
+  (theorem C-capture (-> (record) B)
+    (= (seq (to (Option (lim D)) (at ((X B)) F.nil)) (at ((X B)) F.forget) true.) false.))
+  (theorem C-bool-after (-> (record) B) (= true. false.)))
+(sketch S (ob X))
+(host S (ob X Int))
+(over S
+  ; ordinary: the instance is S's X, the image of F's X the unit
+  (theorem ambient-id (-> X X) (= (at ((X (record))) F.poly) id))
+  (theorem pair-ok (-> (record (l X) (r X)) (record (l X) (r X))) (= (at ((X (record))) F.poly) id))
+  (theorem C-pair (-> (record (l X) (r X)) (record (l X) (r X))) (= (at ((X (record))) F.poly) (tupling (l .r) (r .l))))
+  ; contextual: in the context B
+  (def ctx-poly (in B) (-> (record (l X) (r B)) (record (l X) (r B))) (at ((X (record))) F.poly))
+  (theorem ctx-ok (-> (tuple B (record (l X) (r B))) (record (l X) (r B))) (= (run ctx-poly) .2))
+  (theorem C-ctx (-> (tuple B (record (l X) (r B))) (record (l X) (r B)))
+    (= (run ctx-poly) (seq .2 (tupling (l .l) (r (seq .r (cases (false true.) (true false.))))))))
+  ; uncurried: into an exponential, the instance S's X, the image of F's X the booleans
+  (theorem unc-ok (-> (record (l X) (r X)) (record (l X) (r X)))
+    (= (seq (tupling (1 (at ((X B)) F.konst)) (2 (seq (tupling) true.))) ev) id))
+  (theorem C-unc (-> (record (l X) (r X)) (record (l X) (r X)))
+    (= (seq (tupling (1 (at ((X B)) F.konst)) (2 (seq (tupling) true.))) ev) (tupling (l .r) (r .l)))))
+; Ends transported through an edge compare by what they are, not how a symbol is spelled
+; (inplace-inner-ends): the same statement with the inner symbol named X and named Y.
+(sketch Dup (ob X) (def dup (-> X (record (l X) (r X))) (tupling (l id) (r id))))
+(sketch DupY (ob Y) (def dup (-> Y (record (l Y) (r Y))) (tupling (l id) (r id))))
+(sketch K (ob X)
+  (dia KX (vertex a X) (vertex b (record (l X) (r X))) (edge a b (at ((X X)) Dup.dup)))
+  (def gx (-> (lim KX) X) (leg KX a))
+  (dia KY (vertex a X) (vertex b (record (l X) (r X))) (edge a b (at ((Y X)) DupY.dup)))
+  (def gy (-> (lim KY) X) (leg KY a)))
+(sketch H)
+(host H)
+(model M (-> K H) (ob X B))
+(over H
+  (dia Kx (vertex a B) (vertex b (record (l B) (r B))) (edge a b (at ((X B)) Dup.dup)))
+  (dia Ky (vertex a B) (vertex b (record (l B) (r B))) (edge a b (at ((Y B)) DupY.dup)))
+  (theorem ends-x-ok (= (at M gx) (seq (leg Kx b) .l)))
+  (theorem C-ends-x (= (at M gx) (seq (leg Kx b) .l (cases (false true.) (true false.)))))
+  (theorem ends-y-ok (= (at M gy) (seq (leg Ky b) .l)))
+  (theorem C-ends-y (= (at M gy) (seq (leg Ky b) .l (cases (false true.) (true false.))))))
+; Contextual, with an image that reads the context: the instance is the caller's X, the image of
+; FC's X the caller's Y.
+(sketch FC (ob X) (ar f (-> X X))
+  (def poly (a) (-> (tuple X a) (tuple X a)) (tupling (1 (seq .1 f)) (2 .2))))
+(sketch HC (ob X) (ob Y)
+  (theorem ctx-ok (-> (tuple Y (tuple Y X)) (tuple Y X)) (= (run (at ((X Y) (f ask)) FC.poly)) (run (tupling (1 ask) (2 .2)))))
+  (theorem ctx-closed-ok (-> (tuple Y (tuple Y B)) (tuple Y B)) (= (run (at ((X Y) (f ask)) FC.poly)) (run (tupling (1 ask) (2 .2)))))
+  (theorem C-ctx (-> (tuple Y (tuple Y X)) (tuple Y X)) (= (run (at ((X Y) (f ask)) FC.poly)) (run (tupling (1 .1) (2 .2))))))
+; An image that is a variable of the caller named like the definition's variable is not captured
+; by it.
+(sketch FV (ob X)
+  (def k (a) (-> (tuple X a) a) .2)
+  (def j (a) (-> (tuple X a) X) .1))
+(sketch HV (ob Y)
+  (def g (a b) (-> (tuple a b) b) (at ((X a)) FV.k))
+  (def h (a b) (-> (tuple a b) a) (at ((X a)) FV.j))
+  (theorem g-ok (a b) (-> (tuple a b) b) (= g .2))
+  (theorem h-ok (a b) (-> (tuple a b) a) (= h .1))
+  (theorem C-g (-> (tuple B B) B) (= g .1)))

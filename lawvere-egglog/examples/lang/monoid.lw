@@ -1,0 +1,13 @@
+; Monoid, with its three laws.
+; The unit laws could be stated in the context of one element; here they are point-free on the
+; carrier itself, and their ends are found, not written. The associativity
+; law is from the context of three elements, which only a declared source can give.
+(sketch Monoid
+  (ob carrier)
+  (ar one (-> (record) carrier))
+  (ar mul (-> (record (l carrier) (r carrier)) carrier))
+  (law assoc (-> (record (x carrier) (y carrier) (z carrier)) carrier)
+    (= (seq (tupling (l (seq (tupling (l .x) (r .y)) mul)) (r .z)) mul)
+       (seq (tupling (l .x) (r (seq (tupling (l .y) (r .z)) mul))) mul)))
+  (law unitL (= (seq (tupling (l (seq (tupling) one)) (r id)) mul) id))
+  (law unitR (= (seq (tupling (r (seq (tupling) one)) (l id)) mul) id)))

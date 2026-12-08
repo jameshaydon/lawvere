@@ -1,0 +1,13 @@
+; free-data-name-alias: a data type of the file named S.T and one free on the sketch S
+; named T are apart; the free one, not read, has no reading, so the false S.bogus is not certified.
+(data S.T () (variant (zero (record))))
+(sketch Seed (ob sort) (ar base (-> (record) sort)))
+(sketch TwoF (ob X sort) (ar zero (-> (record) sort)) (ar more (-> X sort)))
+(sketch S)
+(host S)
+(over S
+  (data U (free Seed) (at (sort U)))
+  (data T (free TwoF (X U)) (at (sort T)))
+  (theorem bogus (-> T T) (= id (seq (tupling) T.zero))))
+(eval S (seq base more))
+(eval S (seq base more (tupling) T.zero))

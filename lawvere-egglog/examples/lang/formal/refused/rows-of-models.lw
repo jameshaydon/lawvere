@@ -1,0 +1,3 @@
+; Refused: a tupling of models.
+(sketch S (ob a))
+(over S (theorem pair-of-models (-> id id) (= (seq (tupling (l id)) .l) id)))

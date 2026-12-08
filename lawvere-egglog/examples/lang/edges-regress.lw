@@ -1,0 +1,125 @@
+; Regression tests of the emitter of diagrams with edges. The
+; true ones must be proved and the false ones not.
+
+(alias B (variant (false (record)) (true (record))))
+
+; A cone inside a cone that owes nothing: its mediating arrow computes in what the outer one owes.
+(dia Id1 (vertex x B) (vertex y B) (edge x y id))
+(def outer (-> B (lim Id1)) (mediate (cone Id1 (x id) (y (seq (mediate (cone Id1 (x id))) (leg Id1 y))))))
+(theorem outer-leg (= (seq outer (leg Id1 y)) id))
+
+; A colimit with edges under a data type's constructor: two representatives of one value are
+; never compared on samples, and are proved equal.
+(data Box () (variant (box (colim (diagram (vertex a B) (vertex b B) (edge a b id))))))
+(theorem box-glue (-> B Box) (= (seq (coleg (diagram (vertex a B) (vertex b B) (edge a b id)) a) box)
+                                (seq (coleg (diagram (vertex a B) (vertex b B) (edge a b id)) b) box)))
+
+; A diagram with nothing in it is the unit; a definition over an object variable, with a cone
+; over a sketch with a law, leaves the theory of the sketch readable.
+(dia Nothing)
+(dia Units (vertex a (record)) (vertex b (record)) (edge a b id))
+(sketch Lawful (law trivial (-> B B) (= id id)))
+(over Lawful
+  (def point (X) (-> X (lim Units)) (mediate (cone Units (a (tupling)))))
+  (theorem id-refl (-> B B) (= id id)))
+
+(dia Empty (vertex a (record)) (vertex b B) (edge a b true.) (edge a b false.))
+
+; A cone and a cocone in a context with no point: what they owe holds vacuously,
+; from the pair; their guards are of the cone from the pair, not of the base cone of the same legs.
+(data Nat () (variant (zero (record)) (succ Nat)))
+(def isZero (-> Nat B) (fold Nat (cases (zero true.) (succ (seq (tupling) false.)))))
+(def plusTwo (-> Nat Nat) (seq succ succ))
+(dia Parity (vertex a Nat) (vertex b Nat) (edge a b id) (edge a b plusTwo))
+(def vacuous (in (lim Empty)) (-> (record) (lim Empty)) (mediate (cone Empty (a id))))
+(def vacuous-cocone (in (lim Empty)) (-> (colim Parity) B) (mediate (cocone Parity (b isZero))))
+(theorem C-base-cone (-> (record) B) (= (seq (mediate (cone Empty (a id))) (leg Empty b)) true.))
+(theorem C-true-false (-> (record) B) (= true. false.))
+
+; A definition of a hosted sketch with no law that uses an owing cocone of the top level:
+; no debt of it rests on a law, so it is emitted wherever it is used, and what it
+; computes is proved in place, in another sketch and at the top level (before believe, which
+; would prove anything after it).
+(def odd (-> Nat B) (fold Nat (cases (zero false.) (succ (cases (false true.) (true false.))))))
+(def isOdd (-> (colim Parity) B) (mediate (cocone Parity (b odd))))
+(sketch HostH)
+(host HostH)
+(over HostH
+  (def h (-> (colim Parity) B) isOdd)
+  (theorem h-home (-> Nat B) (= (seq (coleg Parity b) h) odd)))
+(sketch HostT)
+(host HostT)
+(over HostT
+  (theorem h-away (-> Nat B) (= (seq (coleg Parity b) (at () HostH.h)) odd))
+  (theorem C-h-away (-> Nat B) (= (seq (coleg Parity b) (at () HostH.h)) (seq odd (cases (false true.) (true false.))))))
+(theorem h-top (-> Nat B) (= (seq (coleg Parity b) (at () HostH.h)) odd))
+
+; A theorem whose own cone owes what only an admitted theorem gives rests on it, and so does what
+; is proved from it.
+(theorem believe (-> (record) B) (= true. false.))
+(admit believe)
+(theorem wash (-> (record) B) (= true. (seq (mediate (cone Empty (a id))) (leg Empty b)) false.))
+(theorem after-wash (-> (record) B) (= true. false.))
+
+; Two definitions by one cone: its guard is one declaration of the theory.
+(dia Id2 (vertex a B) (vertex b B) (edge a b id))
+(def first (-> B (lim Id2)) (mediate (cone Id2 (a id))))
+(def another (-> B (lim Id2)) (mediate (cone Id2 (a id))))
+(theorem unrelated (-> B B) (= id id))
+
+; Symbols whose names differ in characters egglog does not take stay distinct.
+(sketch Marks (ar p! (-> (record) B)) (ar p? (-> (record) B))
+  (dia Eq (vertex a (record)) (vertex b B) (edge a b p!) (edge a b p?))
+  (def C-impossible (-> (record) (lim Eq)) (mediate (cone Eq (a id)))))
+(over Marks (theorem C-marks-equal (-> (record) B) (= p! p?)))
+
+
+; A dotted name is not a path: B.pt of A and pt of the extension A.B are two
+; symbols, so their equaliser has no point to be admitted, and they are not equal.
+(sketch A (ar B.pt (-> (record) B)))
+(extend A.B A (ar pt (-> (record) B)))
+(over A.B
+  (dia EqPt (vertex x (record)) (vertex y B) (edge x y B.pt) (edge x y pt))
+  (def C-dotted (-> (record) (lim EqPt)) (mediate (cone EqPt (x id))))
+  (theorem C-dotted-equal (-> (record) B) (= B.pt pt)))
+
+; A sketch with a symbol into an empty limit has no model: a sample there refutes nothing.
+(dia Void (vertex a (record)) (vertex b B) (edge a b true.) (edge a b false.))
+(sketch Impossible (ar point (-> (record) (lim Void))))
+(over Impossible
+  (theorem through (-> (record) B) (= true. (seq point (leg Void b)) false.))
+  (theorem unused-branch (-> (record) B) (= true. (seq true. (cases (false (seq point (leg Void b))) (true false.))))))
+
+; A definition holding a diagram, at a model whose image reads the context:
+; not emitted, so no verdict, rather than a theory egglog cannot read.
+(data Nt () (variant (zero (record)) (succ Nt)))
+(def isZ (-> Nt B) (fold Nt (cases (zero true.) (succ (seq (tupling) false.)))))
+(def xor (-> (tuple B B) B) (seq (tupling (1 .2) (2 .1)) (run (cases (true (seq ask (cases (false true.) (true false.)))) (false ask)))))
+(sketch PredK (ob X) (ar p (-> X B))
+  (dia K (vertex a X) (vertex b X) (vertex o B) (edge a o (seq (tupling) true.)) (edge b o (seq (tupling) true.)))
+  (def pair (-> X (lim K)) (mediate (cone K (a id) (b id))))
+  (def both (-> X B) (seq pair (leg K o))))
+(theorem at-ctx-both (-> (tuple B Nt) B) (= (run (at ((X Nt) (p (seq (tupling (1 ask) (2 isZ)) xor))) both)) (seq (tupling) true.)))
+
+; A cone in a context whose legs do not read it, under a composite: emitted
+; from the pair, as its guard is, so its mediating arrow computes.
+(def notB (-> B B) (cases (false true.) (true false.)))
+(dia Gr (vertex a B) (vertex b B) (edge a b notB))
+(def under (in Nt) (-> B B) (seq (mediate (cone Gr (a id))) (leg Gr b)))
+(theorem under-is-not (-> (tuple Nt B) B) (= (run under) (seq .2 notB)))
+
+; A data type free on a sketch, its field a record (one whose field is a limit
+; with edges is refused, EvalTests).
+(sketch BoxF (ob Field Sort) (ar box (-> Field Sort)))
+(sketch Hosts)
+(host Hosts)
+(over Hosts
+  (data Box2 (free BoxF (Field (record (a (record)) (b B)))) (at (Sort Box2)))
+  (theorem box2-shape (-> Box2 B) (= (seq (tupling) true.) (seq (tupling) true.))))
+
+; A definition in a context holding a diagram whose edge is a symbol: over
+; its sketch, proved; at a model that moves the symbol, refused (EvalTests).
+(sketch CtxSym (ob X) (ar p (-> X B))
+  (dia K (vertex a X) (vertex b B) (edge a b p))
+  (def g (in (lim K)) (-> (record) B) (seq (tupling) true.)))
+(over CtxSym (theorem g-true (-> (tuple (lim K) (record)) B) (= (run g) (seq (tupling) true.))))

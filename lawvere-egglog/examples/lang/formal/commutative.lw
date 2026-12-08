@@ -1,0 +1,29 @@
+; For every commutative monoid, reverse then the fold is the fold. Commutativity is a law of an
+; extension of Seq, its inclusion the model J, and "a commutative monoid is its own opposite" the
+; theorem comm-op between functors. Stated last, any-monoid is the same statement for every monoid:
+; not proved, its search ends.
+(sketch Monoid (ob c) (ar e (-> (record) c)) (ar m (-> (tuple c c) c))
+  (law assoc (-> (tuple c c c) c)
+    (= (seq (tupling (1 (seq (tupling (1 .1) (2 .2)) m)) (2 .3)) m)
+       (seq (tupling (1 .1) (2 (seq (tupling (1 .2) (2 .3)) m))) m)))
+  (law unitL (= (seq (tupling (1 (seq (tupling) e)) (2 id)) m) id))
+  (law unitR (= (seq (tupling (1 id) (2 (seq (tupling) e))) m) id)))
+(extend Seq Monoid (ob x) (ar gen (-> x c)))                     ; a monoid with elements named by x
+
+(functor Free (-> Base Seq) (free Seq x))                        ; the free monoid on its elements
+(functor List (-> Base Base) (seq Free c))                       ; lists: a left adjoint, then a leg
+(model Op (-> Seq Seq) (ar m (seq (tupling (1 .2) (2 .1)) m)))   ; the opposite: owes the three laws
+(theorem op-op (= (seq Op Op) id))                               ; two functors, equal by their images
+
+(def rev (-> Free (seq Free Op)) (lift id))                      ; the homomorphism that fixes the elements
+(over Seq (def fold (-> (seq x Free) id) (lift id)))
+
+(extend CSeq Seq (law comm (-> (tuple c c) c) (= (seq (tupling (1 .2) (2 .1)) m) m)))
+(model J (-> Seq CSeq))
+(theorem comm-op (= (seq J Op) J))
+(over CSeq
+  (theorem fold-rev (-> (seq x Free) J) (= (seq (at x rev) (map Op (at J fold))) (at J fold)))
+  (theorem fold-rev-carrier (-> (seq x Free c) c)
+    (= (seq (map c (at x rev)) (map c (at J fold))) (map c (at J fold)))))
+(over Seq
+  (theorem any-monoid (-> (seq x Free c) c) (= (seq (map c (at x rev)) (map c fold)) (map c fold))))

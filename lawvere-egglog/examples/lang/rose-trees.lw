@@ -1,0 +1,36 @@
+; A data type with two sorts, each defining an object: trees and forests of integers. A fold
+; is taken out of either object and has a leg for every constructor of the data type.
+; The values are pinned in LawvereNext/Lang/EvalTests.lean.
+
+(sketch Arith
+  (ob int)
+  (ar zero (-> (record) int))
+  (ar one (-> (record) int))
+  (ar add (-> (record (l int) (r int)) int))
+  (def succ (-> int int) (seq (tupling (l id) (r (seq (tupling) one))) add)))
+
+(host Arith (ob int Int) (ar zero 0) (ar one 1) (ar add Int.add))
+
+(sketch RoseAlg
+  (ob elem tree forest)
+  (ar node (-> (record (label elem) (kids forest)) tree))
+  (ar none (-> (record) forest))
+  (ar more (-> (record (first tree) (rest forest)) forest)))
+
+(over Arith
+  (data Rose (free RoseAlg (elem int)) (at (tree Tree) (forest Forest)))
+  (def leaf (-> int Tree) (seq (tupling (label id) (kids (seq (tupling) none))) node))
+  (def pair (-> (record (l Tree) (r Tree)) Forest)
+    (seq (tupling (first .l) (rest (seq (tupling (first .r) (rest (seq (tupling) none))) more))) more))
+  (def t (-> (record) Tree) (seq (tupling (label 1) (kids (seq (tupling (l (seq 2 leaf)) (r (seq 3 leaf))) pair))) node))
+  (def size (-> Tree int)
+    (fold Tree (node (seq .kids succ)) (none zero) (more (seq (tupling (l .first) (r .rest)) add))))
+  (def total (-> Tree int)
+    (fold Tree (node (seq (tupling (l .label) (r .kids)) add)) (none zero) (more (seq (tupling (l .first) (r .rest)) add))))
+  (def width (-> Forest int)
+    (fold Forest (node (seq (tupling) zero)) (none zero) (more (seq .rest succ)))))
+
+(eval Arith t)
+(eval Arith (seq t size))
+(eval Arith (seq t total))
+(eval Arith (seq (tupling (l t) (r t)) pair width))

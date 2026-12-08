@@ -1,0 +1,53 @@
+; Contexts as the simple fibration: an arrow in context E from A is a base arrow from the pair
+; (tuple E A) by run; ask is the generic point; sub reindexes along a base arrow. The laws of
+; run, stated as theorems and proved from the emitted program; then programs that read their
+; context, with their verdicts; false statements last.
+
+(data List (X) (variant (nil (record)) (cons (record (head X) (tail (List X))))))
+(alias Bool (variant (false (record)) (true (record))))
+
+(def and (-> (record (l Bool) (r Bool)) Bool)
+  (seq (tupling (1 .r) (2 .l)) (run (cases (true ask) (false (seq (tupling) false.))))))
+
+(def append (X) (-> (record (l (List X)) (r (List X))) (List X))
+  (seq (tupling (1 .r) (2 .l)) (run (fold List (cases (nil ask) (cons cons))))))
+
+; The laws of run at the forms of the context category.
+(theorem run-ask (E X) (-> (tuple E X) E) (= (run ask) .1))
+(theorem run-base (E X) (-> (tuple E (List X)) (List X)) (= (run (to (List X) id)) .2))
+(theorem run-seq (X) (-> (tuple (List X) (List X)) (List X))
+  (= (run (seq (tupling (l ask) (r id)) (seq (tupling (l .r) (r .l)) append)))
+     (seq (tupling (l .2) (r .1)) append)))
+(theorem sub-ask (E F X) (-> (tuple (tuple E F) X) E) (= (run (sub .1 ask)) (seq .1 .1)))
+(theorem run-sub (E X) (-> (tuple (tuple E (List X)) (List X)) (List X))
+  (= (run (sub .2 (seq (tupling (l id) (r ask)) append))) (seq (tupling (l .2) (r (seq .1 .2))) append)))
+
+; A fold in a context, against append with its arguments the other way.
+(theorem append-nil (X) (= (seq (tupling (l id) (r (seq (tupling) nil))) append) (from (List X) id)))
+(theorem append-assoc both (X)
+  (-> (record (l (record (l (List X)) (r (List X)))) (r (List X))) (List X))
+  (= (seq (tupling (l (seq .l append)) (r .r)) append)
+     (seq (tupling (l (seq .l .l)) (r (seq (tupling (l (seq .l .r)) (r .r)) append))) append)))
+; A map in a context: each element tagged with the context.
+(def tag (X) (-> (tuple X (List X)) (List (tuple X X))) (run (map List (tupling (1 ask) (2 id)))))
+(theorem tag-nil (X) (-> (tuple X (record)) (List (tuple X X)))
+  (= (seq (tupling (1 .1) (2 (seq .2 nil))) tag) (seq (tupling) nil)))
+(theorem tag-untag (X) (= (seq tag (map List .2)) (from (tuple X (List X)) .2)))
+
+; A run of an arrow of the empty context is that arrow after .2; a reindexing onto the empty
+; context changes nothing.
+(def pull (-> (tuple (record) (tuple Bool Bool)) Bool) (run .1))
+(theorem run-empty (= pull (seq .2 .1)))
+(theorem sub-unit (X) (-> (tuple X (List X)) (List X)) (= (run (sub (tupling) (to (List X) id))) .2))
+
+; False: not proved.
+; A run in the empty context that forgot its .2 would equate these.
+(theorem run-empty-collapse (-> (record) Bool)
+  (= (seq (tupling (1 (tupling)) (2 (tupling (1 true.) (2 false.)))) pull)
+     (seq (tupling (1 (tupling)) (2 (tupling (1 false.) (2 false.)))) pull)))
+(theorem sub-unit-wrong (X) (-> (tuple (List X) (List X)) (List X)) (= (run (sub (tupling) (to (List X) id))) .1))
+(theorem run-ask-wrong (X) (-> (tuple X X) X) (= (run ask) .2))
+(theorem sub-ask-wrong (E X) (-> (tuple (tuple E E) X) E) (= (run (sub .1 ask)) (seq .1 .2)))
+(theorem tag-untag-wrong (X) (-> (tuple X (List X)) (List X)) (= (seq tag (map List .1)) (seq tag (map List .2))))
+(theorem append-swapped (X) (-> (record (l (List X)) (r (List X))) (List X))
+  (= (seq (tupling (l .r) (r .l)) append) append))

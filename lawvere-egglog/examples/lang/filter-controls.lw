@@ -1,0 +1,78 @@
+; The controls C1 to C7 of the filter lemmas, in source: false statements,
+; each with the program and every lemma of filter.lw before it. None may be proved. Those
+; that can be run on samples are refuted there; with --no-samples all are given to the prover.
+
+(data List (X) (variant (nil (record)) (cons (record (head X) (tail (List X))))))
+(alias Bool (variant (false (record)) (true (record))))
+
+(def and (-> (record (l Bool) (r Bool)) Bool)
+  (seq (tupling (1 .r) (2 .l)) (run (cases (true ask) (false (seq (tupling) false.))))))
+
+(def append (X) (-> (record (l (List X)) (r (List X))) (List X))
+  (seq (tupling (1 .r) (2 .l)) (run (fold List (cases (nil ask) (cons cons))))))
+
+(def concat (X) (-> (List (List X)) (List X))
+  (fold List (cases (nil nil) (cons (seq (tupling (l .head) (r .tail)) append)))))
+
+(sketch Pred (ob X) (ar p (-> X Bool)))
+(over Pred
+  (def filter (-> (List X) (List X))
+    (fold List (cases
+      (nil nil)
+      (cons (seq (tupling (1 id) (2 (seq .head p)))
+                 (run (cases (true (seq ask cons)) (false (seq ask .tail))))))))))
+
+(extend Preds Pred (ar q (-> X Bool)))
+
+(over Preds
+  (theorem filter-and both (= (seq (at ((p q)) filter) filter) (at ((p (seq (tupling (l q) (r p)) and))) filter))))
+(theorem and-comm (= (seq (tupling (l .r) (r .l)) and) and))
+(over Preds
+  (theorem filter-comm (= (seq (at ((p q)) filter) filter) (seq filter (at ((p q)) filter)))))
+(over Pred
+  (theorem filter-append both
+    (= (seq append filter) (seq (tupling (l (seq .l filter)) (r (seq .r filter))) append)))
+  (theorem filter-concat both (= (seq concat filter) (seq (map List filter) concat))))
+
+(theorem C1-true-false (-> (record) Bool) (= true. false.))
+
+(sketch Point (ob X) (ar a (-> (record) X)))
+(over Point
+  (theorem C2-nil-cons (= (to (List X) nil) (seq (tupling (head a) (tail nil)) cons))))
+
+(theorem C3-append-swap (X) (-> (record (l (List X)) (r (List X))) (List X))
+  (= append (seq (tupling (l .r) (r .l)) append)))
+
+(over Preds
+  (theorem C4-filter-and-wrong (= (seq (at ((p q)) filter) filter) (at ((p q)) filter))))
+
+(over Pred
+  (theorem C5-filter-id (= filter id)))
+
+(theorem C6-bool-const (X) (-> (List X) Bool) (= (seq (tupling) true.) (seq (tupling) false.)))
+
+(over Preds
+  (theorem C7-filter-concat-wrong
+    (= (seq concat filter) (seq (map List (at ((p q)) filter)) concat))))
+
+; Further controls of the same file that are about these definitions: C14 to C17, C20, C21,
+; C26 and C27.
+(theorem C14-fst-snd (X) (-> (record (l X) (r X)) X) (= .l .r))
+
+(over Preds
+  (theorem C15-map-wrong (= (map List filter) (map List (at ((p q)) filter)))))
+
+(theorem C16-and-fst (= and .l))
+
+(theorem C17-append-fst (X) (-> (record (l (List X)) (r (List X))) (List X)) (= append .l))
+
+(over Pred
+  (theorem C20-filter-append-one-side
+    (= (seq append filter) (seq (tupling (l (seq .l filter)) (r .r)) append)))
+  (theorem C21-filter-concat-no-map (= (seq concat filter) concat)))
+
+(theorem C26-and-snd (-> (record (l Bool) (r Bool)) Bool) (= (seq (tupling (l .r) (r .l)) and) .r))
+
+(theorem C27-append-assoc-wrong (X)
+  (-> (record (l (record (l (List X)) (r (List X)))) (r (List X))) (List X))
+  (= (seq (tupling (l (seq .l append)) (r .r)) append) (seq (tupling (l (seq .l .l)) (r .r)) append)))

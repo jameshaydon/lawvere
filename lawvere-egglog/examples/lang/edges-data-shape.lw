@@ -1,0 +1,4 @@
+; A diagram that occurs only in a constructor's domain has its shape's rules in every theory.
+(alias B (variant (false (record)) (true (record))))
+(data Box () (variant (box (colim (diagram (vertex a B) (vertex b B) (edge a b id))))))
+(theorem refl (-> B B) (= id id))

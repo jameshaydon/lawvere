@@ -1,0 +1,3 @@
+; A law used as it is stated.
+(sketch XA (ob x) (ar a (-> x x)) (ar b (-> x x)) (law equate (-> x x) (= a b)))
+(over XA (theorem exact-law (-> x x) (= a b)))

@@ -1,0 +1,3 @@
+; Refused: the admission of a definition.
+(sketch C (ob x) (ar f (-> x x)))
+(over C (def d (-> x x) f) (admit d) (theorem uses-d (-> x x) (= d f)))

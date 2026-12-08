@@ -1,0 +1,5 @@
+; Refused: a theorem between functors stated norule.
+(sketch Pair (ob x) (ar a (-> x x)) (ar b (-> x x)))
+(model S (-> Pair Pair) (ob x x) (ar a b) (ar b a))
+(theorem cancel norule (= (seq S S) id))
+(over Pair (theorem through-norule (-> (seq S S) id) (= id id)))

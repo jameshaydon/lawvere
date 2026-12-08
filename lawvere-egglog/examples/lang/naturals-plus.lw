@@ -1,0 +1,19 @@
+; The naturals as a data type, and addition by a fold in a context: the recipe on a data
+; type that is not the lists. plus-zero and plus-succ are by induction, plus-comm
+; needs both. The last two are false.
+
+(data Nat () (variant (zero (record)) (succ Nat)))
+
+(def plus (-> (record (l Nat) (r Nat)) Nat)
+  (seq (tupling (1 .r) (2 .l)) (run (fold Nat (cases (zero ask) (succ succ))))))
+
+(theorem zero-plus (= (seq (tupling (l (seq (tupling) zero)) (r id)) plus) id))
+(theorem plus-zero (= (seq (tupling (l id) (r (seq (tupling) zero))) plus) id))
+(theorem plus-succ both (= (seq (tupling (l .l) (r (seq .r succ))) plus) (seq plus succ)))
+(theorem plus-comm (= (seq (tupling (l .r) (r .l)) plus) plus))
+(theorem plus-assoc both (-> (record (l (record (l Nat) (r Nat))) (r Nat)) Nat)
+  (= (seq (tupling (l (seq .l plus)) (r .r)) plus)
+     (seq (tupling (l (seq .l .l)) (r (seq (tupling (l (seq .l .r)) (r .r)) plus))) plus)))
+
+(theorem plus-is-left (= plus .l))
+(theorem succ-is-id (= succ (to Nat id)))

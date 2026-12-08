@@ -1,0 +1,6 @@
+; A functor declared as a composite, before the theorem that rewrites the composite.
+(sketch Pair (ob x) (ar a (-> x x)) (ar b (-> x x)))
+(model S (-> Pair Pair) (ob x x) (ar a b) (ar b a))
+(functor Twice (-> Pair Pair) (seq S S))
+(theorem swap (= (seq S S) id))
+(over Pair (theorem after (-> Twice id) (= id id)))

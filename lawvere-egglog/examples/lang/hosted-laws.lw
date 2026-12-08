@@ -1,0 +1,27 @@
+; A verdict that may rest on a law of a hosted sketch says so: the law is trusted of the host and
+; tested on samples, not proved. Every law that is a rule in the verdict's theory is listed, used
+; or not. A law of a sketch with no host is a hypothesis of what is proved over it, not listed.
+(alias B (variant (false (record)) (true (record))))
+(sketch N (ob I) (ar zero (-> (record) I)) (ar add (-> (record (l I) (r I)) I))
+  (law add-zero (-> I I) (= (seq (tupling (l id) (r (seq (tupling) zero))) add) id))
+  (law zero-add (-> I I) (= (seq (tupling (l (seq (tupling) zero)) (r id)) add) id)))
+(host N (ob I Int) (ar zero 0) (ar add Int.add))
+(over N
+  (theorem add-zero-twice (-> I I)
+    (= (seq (tupling (l (seq (tupling (l id) (r (seq (tupling) zero))) add)) (r (seq (tupling) zero))) add) id))
+  (theorem no-law-needed (-> I I) (= (seq id id) id))
+  (theorem C-zero-is-id (-> I I) (= (seq (tupling) zero) id))
+  (dia E (vertex a I) (vertex b I) (edge a b (seq (tupling (l id) (r (seq (tupling) zero))) add)) (edge a b id))
+  (def w (-> I (lim E)) (mediate (cone E (a id)))))
+; A sketch with a host and no law, and one with a law and no host: nothing listed.
+(sketch P (ob I) (ar k (-> (record (l I) (r I)) I)))
+(host P (ob I Int) (ar k Int.add))
+(over P (theorem p-id (-> (record (l I) (r I)) I) (= (seq id k) k)))
+(sketch Q (ob I) (ar k (-> I I)) (law kk (-> I I) (= (seq k k) k)))
+(over Q (theorem kkk (-> I I) (= (seq k k k) k)))
+; A statement that follows with one not proved says which hosted laws that rested on too
+; (hosted-open-proof-unlisted).
+(sketch T (ob I) (ar z (-> (record) I)) (ar q (-> (record) I)) (ar o (-> (record) I))
+ (law coincident (= q z)))
+(host T (ob I Int) (ar z 0) (ar q 0) (ar o 1))
+(over T (theorem C-hypo (= z o)) (theorem C-target (= q o)))

@@ -1,0 +1,22 @@
+; The integers as a hosted sketch: arithmetic, comparison, and renaming the fields of a record.
+; The values are pinned in LawvereNext/Lang/EvalTests.lean.
+
+(sketch Arith
+  (ob int)
+  (ar zero (-> (record) int))
+  (ar one (-> (record) int))
+  (ar add (-> (record (l int) (r int)) int))
+  (ar le (-> (record (l int) (r int)) (variant (false (record)) (true (record)))))
+  (def succ (-> int int) (seq (tupling (l id) (r (seq (tupling) one))) add)))
+
+(host Arith (ob int Int) (ar zero 0) (ar one 1) (ar add Int.add) (ar le Int.le))
+
+(over Arith
+  (def rename (-> (record (a int) (B int)) (record (x int) (Y int))) (tupling (x .a) (Y .B))))
+
+(eval Arith 3)                                                    ; arith-lit
+(eval Arith (seq (tupling (l 3) (r 4)) add))                         ; arith-add
+(eval Arith (seq (tupling (l 3) (r 4)) le))                          ; arith-le-true
+(eval Arith (seq (tupling (l 4) (r 3)) le))                          ; arith-le-false
+(eval Arith (seq (tupling (l 3) (r 4)) le (cases (false 0) (true 1)))) ; arith-case
+(eval Arith (seq (tupling (a 1) (B 2)) rename))                      ; rename

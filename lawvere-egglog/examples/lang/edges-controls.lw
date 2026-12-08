@@ -1,0 +1,152 @@
+; Controls for limits and colimits with edges: the false neighbours of the statements of edges.lw
+; (named K…), none of which may be proved, and none of
+; whose cones or cocones may be admitted. The program is edges.lw's, with the lemmas the
+; statements need in front of the controls.
+
+(data N () (variant (zero (record)) (succ N)))
+(alias Bool (variant (false (record)) (true (record))))
+(data List (X) (variant (nil (record)) (cons (record (head X) (tail (List X))))))
+(def plusTwo (-> N N) (seq succ succ))
+(def not (-> Bool Bool) (cases (false true.) (true false.)))
+(def xor (-> (tuple Bool Bool) Bool) (seq (tupling (1 .2) (2 .1)) (run (cases (true (seq ask not)) (false ask)))))
+(def odd (-> N Bool) (fold N (cases (zero false.) (succ not))))
+(def isZero (-> N Bool) (fold N (cases (zero true.) (succ (seq (tupling) false.)))))
+
+(sketch Squares
+  (ob PA PB PO PX PY PZ QO QA QB QX)
+  (ar F (-> PA PO)) (ar G (-> PB PO)) (ar F2 (-> PA PO))
+  (ar Hh (-> PX PA)) (ar Kk (-> PX PB))
+  (law square (= (seq Kk G) (seq Hh F)))
+  (ar He (-> PX PA))
+  (law fork (= (seq He F2) (seq He F)))
+  (ar H2 (-> PX PA)) (ar K2 (-> PX PB)) (ar W (-> PY PX)) (ar W2 (-> PZ PX))
+  (ar Fq (-> QO QA)) (ar Gq (-> QO QB)) (ar Hq (-> QA QX)) (ar Kq (-> QB QX))
+  (law cosquare (= (seq Gq Kq) (seq Fq Hq)))
+  (ar H2q (-> QA QX)) (ar K2q (-> QB QX))
+  (dia Cospan (vertex a PA) (vertex b PB) (vertex o PO) (edge a o F) (edge b o G))
+  (dia Kernel (vertex a PA) (vertex b PA) (vertex o PO) (edge a o F) (edge b o F))
+  (dia Cospan2 (vertex a PA) (vertex b PA) (vertex o PO) (edge a o F) (edge b o F2))
+  (dia Equal (vertex a PA) (vertex b PO) (edge a b F) (edge a b F2))
+  (dia Push (vertex o QO) (vertex a QA) (vertex b QB) (edge o a Fq) (edge o b Gq))
+  (ar U (-> PX (lim Cospan))) (ar V (-> PX (lim Cospan))) (ar Q (-> (lim Cospan) PZ))
+  (ar Ue (-> PX (lim Equal))) (ar Ve (-> PX (lim Equal))))
+(over Squares
+  (def c (-> PX (lim Cospan)) (mediate (cone Cospan (a Hh) (b Kk))))
+  (def cone-eta (-> PX (lim Cospan)) (mediate (cone Cospan (a (seq U (leg Cospan a))) (b (seq U (leg Cospan b))))))
+  (def diagonal (-> PA (lim Kernel)) (mediate (cone Kernel (a id) (b id))))
+  (def ce (-> PX (lim Equal)) (mediate (cone Equal (a He))))
+  (def cq (-> (colim Push) QX) (mediate (cocone Push (a Hq) (b Kq)))))
+
+; ---- the pullback ----
+(theorem C-K1-true-false (-> (record) Bool) (= true. false.))
+(over Squares
+  (theorem C-KP1-wrong-leg (= (leg Kernel a) (leg Kernel b)))
+  (theorem C-KP2-wrong-med-leg (= (seq c (leg Cospan a)) H2))
+  ; KP3: the obligation of a cone over Cospan with legs that have no law
+  (def C-KP3-edge-dropped (-> PX (lim Cospan)) (mediate (cone Cospan (a H2) (b K2))))
+  (theorem C-KP4-edges-exchanged (= (seq (leg Cospan2 a) F2) (seq (leg Cospan2 b) F)))
+  (theorem C-KP5-other-mediator (= c cone-eta))
+  (theorem C-KP7-diag-not-id (= (seq (leg Kernel a) diagonal) id))
+  (theorem C-KP8-under-q-wrong (= (seq W c Q) (seq W U Q)))
+  ; KP9: a cone that is no cone, in a theorem's side: its obligation comes first, and fails
+  (theorem C-KP9-compose-any-wrong (= (seq W2 c) (mediate (cone Cospan (a (seq W2 Hh)) (b (seq W2 K2)))))))
+(sketch UniqueP1 (ob PA PB PO PX) (ar F (-> PA PO)) (ar G (-> PB PO))
+  (dia Cospan (vertex a PA) (vertex b PB) (vertex o PO) (edge a o F) (edge b o G))
+  (ar U (-> PX (lim Cospan))) (ar V (-> PX (lim Cospan)))
+  (law hyp-a (= (seq U (leg Cospan a)) (seq V (leg Cospan a)))))
+(over UniqueP1 (theorem C-KP6-unique-one-leg (= U V)))
+
+; ---- the equaliser ----
+(over Squares
+  (theorem C-KE1-edges-equal (= F F2))
+  (theorem C-KE2-fork-wrong (= (seq H2 F) (seq H2 F2)))
+  (theorem C-KE3-unique-no-hyp (= Ue Ve))
+  (theorem C-KE4-wrong-med (= (seq ce (leg Equal a)) H2)))
+
+; ---- the coequaliser ----
+(dia Parity (vertex a N) (vertex b N) (edge a b id) (edge a b plusTwo))
+(alias Mod2 (colim Parity))
+(dia Loop (vertex a N) (edge a a plusTwo))
+(def isOdd (-> Mod2 Bool) (mediate (cocone Parity (b odd))))
+(theorem C-KQ1-succ-glue (= (seq succ (coleg Parity b)) (coleg Parity b)))
+(theorem C-KQ2-succ-colegs (= (seq succ (coleg Parity a)) (coleg Parity b)))
+(theorem C-KQ3-one-is-zero (= (seq zero succ (coleg Parity b)) (seq zero (coleg Parity b))))
+(theorem C-KQ4-isOdd-wrong (= (seq (coleg Parity b) isOdd) (seq odd not)))
+(theorem C-KQ5-isOdd-not-wrong (= (seq isOdd not) isOdd))
+(sketch UniqueQ0 (ob PZ) (ar Um (-> Mod2 PZ)) (ar Vm (-> Mod2 PZ)))
+(over UniqueQ0 (theorem C-KQ6-unique-no-hyp (= Um Vm)))
+(def C-KQ7-cocone-isZero (-> Mod2 Bool) (mediate (cocone Parity (b isZero))))
+(theorem C-KQ8-loop-succ (= (seq succ (coleg Loop a)) (coleg Loop a)))
+
+; ---- the pushout ----
+(over Squares
+  (def C-KS1-cocone-no-law (-> (colim Push) QX) (mediate (cocone Push (a H2q) (b K2q))))
+  (theorem C-KS2-wrong-comed (= (seq (coleg Push a) cq) H2q)))
+(sketch UniqueS1 (ob QO QA QB PZ) (ar Fq (-> QO QA)) (ar Gq (-> QO QB))
+  (dia Push (vertex o QO) (vertex a QA) (vertex b QB) (edge o a Fq) (edge o b Gq))
+  (ar Up (-> (colim Push) PZ)) (ar Vp (-> (colim Push) PZ))
+  (law hyp-a (= (seq (coleg Push a) Up) (seq (coleg Push a) Vp))))
+(over UniqueS1 (theorem C-KS3-unique-one-leg (= Up Vp)))
+
+; ---- the internal category ----
+(sketch Cat0
+  (ob C0 C1)
+  (ar src (-> C1 C0)) (ar tgt (-> C1 C0)) (ar idn (-> C0 C1))
+  (dia Composable (vertex f C1) (vertex g C1) (vertex o C0) (edge f o tgt) (edge g o src))
+  (dia Triple (vertex f C1) (vertex g C1) (vertex h C1) (vertex o1 C0) (vertex o2 C0)
+    (edge f o1 tgt) (edge g o1 src) (edge g o2 tgt) (edge h o2 src))
+  (ar comp (-> (lim Composable) C1))
+  (law idn-src (= (seq idn src) id))
+  (law idn-tgt (= (seq idn tgt) id))
+  (law comp-src (= (seq comp src) (seq (leg Composable f) src)))
+  (law comp-tgt (= (seq comp tgt) (seq (leg Composable g) tgt))))
+(over Cat0
+  (def p12 (-> (lim Triple) (lim Composable)) (mediate (cone Composable (f (leg Triple f)) (g (leg Triple g)))))
+  (def p23 (-> (lim Triple) (lim Composable)) (mediate (cone Composable (f (leg Triple g)) (g (leg Triple h)))))
+  (def assocL (-> (lim Triple) (lim Composable)) (mediate (cone Composable (f (seq p12 comp)) (g (leg Triple h)))))
+  (def assocR (-> (lim Triple) (lim Composable)) (mediate (cone Composable (f (leg Triple f)) (g (seq p23 comp)))))
+  (theorem C-KC1-comp-src-wrong (= (seq comp src) (seq (leg Composable g) src)))
+  (def C-KC2-assocL-wrong (-> (lim Triple) (lim Composable)) (mediate (cone Composable (f (leg Triple h)) (g (seq p12 comp)))))
+  ; KC3: associativity in the sketch, where it is not a law. lawvere check prints its ends,
+  ; (-> (lim Triple) C1).
+  (theorem C-KC3-assoc-no-law (= (seq assocL comp) (seq assocR comp)))
+  (theorem C-KC4-assocL-assocR (= assocL assocR)))
+(sketch Pairs
+  (ob XC)
+  (dia Composable (vertex f (tuple XC XC)) (vertex g (tuple XC XC)) (vertex o XC) (edge f o .2) (edge g o .1))
+  (dia Triple (vertex f (tuple XC XC)) (vertex g (tuple XC XC)) (vertex h (tuple XC XC)) (vertex o1 XC) (vertex o2 XC)
+    (edge f o1 .2) (edge g o1 .1) (edge g o2 .2) (edge h o2 .1)))
+(over Pairs
+  (def comp (-> (lim Composable) (tuple XC XC)) (tupling (1 (seq (leg Composable f) .1)) (2 (seq (leg Composable g) .2))))
+  (def p12 (-> (lim Triple) (lim Composable)) (mediate (cone Composable (f (leg Triple f)) (g (leg Triple g)))))
+  (def assocL (-> (lim Triple) (lim Composable)) (mediate (cone Composable (f (seq p12 comp)) (g (leg Triple h)))))
+  (theorem C-KC5-model-comp-wrong (= comp (leg Composable f)))
+  (theorem C-KC6-model-assoc-wrong (= (seq assocL comp) (seq p12 comp))))
+
+; ---- a colimit with edges as a field of a record ----
+(theorem not-not (= (seq not not) id))
+(def addParity (in Bool) (-> Mod2 Bool) (mediate (cocone Parity (b (seq (tupling (1 ask) (2 odd)) xor)))))
+(def flipAll (-> (tuple Mod2 (List Bool)) (List Bool)) (run (map List (seq (tupling (1 id) (2 ask)) (run addParity)))))
+; Without the lemma xor-twice first: KX1w and KX3w.
+(theorem C-KX1w-ctx-wrong (-> (tuple Bool Mod2) Bool) (= (seq (tupling (1 (run addParity)) (2 .2)) (run addParity)) (run addParity)))
+(theorem C-KX3w-fold-ctx-wrong (-> (tuple Mod2 (List Bool)) (List Bool)) (= (seq (tupling (1 .1) (2 flipAll)) flipAll) flipAll))
+(theorem xor-true (-> Bool Bool) (= (seq (tupling (1 (seq (tupling) true.)) (2 id)) xor) not))
+(theorem xor-self (-> Bool Bool) (= (seq (tupling (1 id) (2 id)) xor) (seq (tupling) false.)))
+(theorem xor-twice (-> (tuple Bool Bool) Bool) (= (seq (tupling (1 xor) (2 .2)) xor) .1))
+(theorem C-KX1-ctx-wrong (-> (tuple Bool Mod2) Bool) (= (seq (tupling (1 (run addParity)) (2 .2)) (run addParity)) (run addParity)))
+(theorem C-KX3-fold-ctx-wrong (-> (tuple Mod2 (List Bool)) (List Bool)) (= (seq (tupling (1 .1) (2 flipAll)) flipAll) flipAll))
+(theorem C-KX4-ctx-not-wrong (-> (tuple Bool Mod2) Bool) (= (seq (tupling (1 (seq .1 not)) (2 .2)) (run addParity)) (run addParity)))
+(def C-KX2-ctx-cocone-wrong (in Bool) (-> Mod2 Bool) (mediate (cocone Parity (b (seq (tupling (1 ask) (2 isZero)) xor)))))
+
+; ---- split ----
+(dia Bad (vertex a N) (vertex b Bool) (vertex o Bool) (edge a o isZero) (edge b o not))
+(dia IsZ (vertex x N) (vertex y (record)) (vertex o Bool) (edge x o isZero) (edge y o true.))
+(dia NotZ (vertex x N) (vertex y (record)) (vertex o Bool) (edge x o isZero) (edge y o false.))
+(def cone-true (-> (lim IsZ) (lim Bad)) (mediate (cone Bad (a (leg IsZ x)) (b (seq (tupling) false.)))))
+(def cone-false (-> (lim NotZ) (lim Bad)) (mediate (cone Bad (a (leg NotZ x)) (b (seq (tupling) true.)))))
+(def tested (-> N (lim Bad)) (seq (split isZero) (cases (false cone-false) (true cone-true))))
+; KT1: the cone of cone-true without the test, from N
+(def C-KT1-cone-untested (-> N (lim Bad)) (mediate (cone Bad (a id) (b (seq (tupling) false.)))))
+(def C-KT2-cone-wrong-part (-> (lim IsZ) (lim Bad)) (mediate (cone Bad (a (leg IsZ x)) (b (seq (tupling) true.)))))
+(theorem C-KT3-split-leg-b-wrong (= (seq tested (leg Bad b)) isZero))
+(theorem C-KT4-parts-equal (-> N Bool) (= (seq (split isZero) (cases (false (seq (tupling) false.)) (true (seq (tupling) true.)))) (seq (tupling) true.)))

@@ -1,0 +1,52 @@
+; A list of lists, append and flatten by folds, and lists as a model of Monoid.
+; The values are pinned in LawvereNext/Lang/EvalTests.lean.
+
+(sketch Arith
+  (ob int)
+  (ar zero (-> (record) int))
+  (ar one (-> (record) int))
+  (ar add (-> (record (l int) (r int)) int))
+  (ar le (-> (record (l int) (r int)) (variant (false (record)) (true (record)))))
+  (def succ (-> int int) (seq (tupling (l id) (r (seq (tupling) one))) add)))
+
+(host Arith (ob int Int) (ar zero 0) (ar one 1) (ar add Int.add) (ar le Int.le))
+
+(sketch Monoid
+  (ob carrier)
+  (ar one (-> (record) carrier))
+  (ar mul (-> (record (l carrier) (r carrier)) carrier))
+  (law assoc (-> (record (x carrier) (y carrier) (z carrier)) carrier)
+    (= (seq (tupling (l (seq (tupling (l .x) (r .y)) mul)) (r .z)) mul)
+       (seq (tupling (l .x) (r (seq (tupling (l .y) (r .z)) mul))) mul)))
+  (law unitL (= (seq (tupling (l (seq (tupling) one)) (r id)) mul) id))
+  (law unitR (= (seq (tupling (r (seq (tupling) one)) (l id)) mul) id)))
+
+(over Monoid
+  (def double (-> carrier carrier) (seq (tupling (l id) (r id)) mul))
+  (def cube (-> (record (x carrier)) carrier)
+    (seq (tupling (l (seq (tupling (l .x) (r .x)) mul)) (r .x)) mul)))
+
+(sketch ListAlg
+  (ob elem list)
+  (ar nil (-> (record) list))
+  (ar cons (-> (record (head elem) (tail list)) list)))
+
+(over Arith
+  (data List (free ListAlg (elem int)) (at list))
+  (data ListList (free ListAlg (elem List)) (at list))
+  (def l12 (-> (record) List) (seq (tupling (head 1) (tail (seq (tupling (head 2) (tail (seq (tupling) nil))) cons))) cons))
+  (def l3 (-> (record) List) (seq (tupling (head 3) (tail (seq (tupling) nil))) cons))
+  (def ll (-> (record) ListList)
+    (seq (tupling (head l12) (tail (seq (tupling (head l3) (tail (seq (tupling) nil))) cons))) cons))
+  ; The fold over the first list, in the context of the second.
+  (def append (-> (record (l List) (r List)) List)
+    (seq (tupling (1 .r) (2 .l)) (run (fold List (nil ask) (cons cons)))))
+  (def flatten (-> ListList List)
+    (fold ListList (nil nil) (cons (seq (tupling (l .head) (r .tail)) append)))))
+
+(model ListMonoid (-> Monoid Arith) (ob carrier List) (ar one nil) (ar mul append))
+
+(eval Arith ll)                                                  ; nested-literal
+(eval Arith (seq (tupling (l l12) (r l3)) append))                  ; append
+(eval Arith (seq ll flatten))                                    ; nested-flatten
+(eval Arith (seq (tupling (l l12) (r l3)) (at ListMonoid mul)))     ; list-monoid-mul

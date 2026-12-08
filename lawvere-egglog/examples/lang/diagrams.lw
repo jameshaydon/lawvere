@@ -1,0 +1,29 @@
+; Diagrams in a hosted sketch, checked and evaluated: a limit with an edge, its cone with the leg
+; the edge determines (the checker prints the full cone), a split, and a discrete diagram, which is a
+; record. A value of a limit is its vertex values by label.
+
+(sketch Ints (ob int) (ar zero (-> (record) int)) (ar one (-> (record) int)) (ar add (-> (record (l int) (r int)) int))
+  (ar le (-> (record (l int) (r int)) (variant (false (record)) (true (record))))))
+(host Ints (ob int Int) (ar zero 0) (ar one 1) (ar add Int.add) (ar le Int.le))
+(over Ints
+  (alias Bool (variant (false (record)) (true (record))))
+  (def double (-> int int) (seq (tupling (l id) (r id)) add))
+  (def isPos (-> int Bool) (seq (tupling (l (seq (tupling) one)) (r id)) le))
+  (dia Doubles (vertex a int) (vertex b int) (edge a b double))
+  (dia Fork (vertex a int) (vertex b int) (edge a b double) (edge a b (seq (tupling (l id) (r (seq (tupling) zero))) add)))
+  (def twice (-> int (lim Doubles)) (mediate (cone Doubles (a id))))
+  (def parts (-> int (variant (false (lim (diagram (vertex x int) (vertex y (record)) (vertex o Bool) (edge x o isPos) (edge y o false.))))
+                              (true (lim (diagram (vertex x int) (vertex y (record)) (vertex o Bool) (edge x o isPos) (edge y o true.))))))
+    (split isPos))
+  (def pair (-> int (lim (diagram (vertex u int) (vertex v int)))) (mediate (cone (diagram (vertex u int) (vertex v int)) (u id) (v double)))))
+(eval Ints (seq 3 twice))
+(eval Ints (seq 3 twice (leg Doubles b)))
+(eval Ints (seq 3 parts))
+(eval Ints (seq 0 parts))
+(eval Ints (seq 3 pair .v))
+
+; A law into a colimit with edges is not compared on samples: two representatives may be one value.
+(dia Glued (vertex a (variant (false (record)) (true (record)))) (vertex b (variant (false (record)) (true (record)))) (edge a b id))
+(sketch Glue (law same (-> (variant (false (record)) (true (record))) (colim Glued)) (= (coleg Glued a) (coleg Glued b))))
+(host Glue)
+(test Glue same true.)

@@ -1,0 +1,147 @@
+; Regression tests of instances in place, each beside a false neighbour. The true
+; statements here must be checked and proved, not refused or left without a verdict.
+(alias B (variant (false (record)) (true (record))))
+
+; current-sketch-not-visible: a definition of the sketch being declared, in place there, as after it.
+(sketch Local (def local-id (-> (record) (record)) id)
+  (theorem compare (-> (record) (record)) (= (at () local-id) id)))
+(over Local (theorem compare-after (-> (record) (record)) (= (at () local-id) id)))
+
+; The instance of an in-place application inside an edge is an object
+; of the sketch around, named like a symbol of the source.
+(sketch Fb (ob X) (def pr (a) (-> (record (l a) (r X)) a) .l))
+(sketch Sb (ob X) (ob Y)
+  (dia K (vertex a (record (l X) (r Y))) (vertex b X) (edge a b (at ((X Y)) Fb.pr)))
+  (def ga (-> (lim K) X) (seq (leg K a) .l))
+  (def gb (-> (lim K) X) (leg K b))
+  (theorem own-ok (= ga gb)))
+(sketch H)
+(host H)
+(model Mb (-> Sb H) (ob X B) (ob Y B))
+(model Mb2 (-> Sb H) (ob X B) (ob Y (record (p B) (q B))))
+(over H
+  (theorem same-ok (= (at Mb ga) (at Mb gb)))
+  (theorem C-same (= (seq (at Mb ga) (cases (false true.) (true false.))) (at Mb gb)))
+  (theorem diff-ok (= (at Mb2 ga) (at Mb2 gb)))
+  (theorem C-diff (= (seq (at Mb2 ga) (cases (false true.) (true false.))) (at Mb2 gb)))
+  (theorem in-ok (= (at ((X B) (Y (record (p B) (q B)))) Sb.ga) (at ((X B) (Y (record (p B) (q B)))) Sb.gb)))
+  (theorem C-in (= (seq (at ((X B) (Y (record (p B) (q B)))) Sb.ga) (cases (false true.) (true false.))) (at ((X B) (Y (record (p B) (q B)))) Sb.gb))))
+
+; The same with the instance the source's own symbol at a model moving it.
+(sketch Sc (ob X)
+  (dia K (vertex a (record (l X) (r X))) (vertex b X) (edge a b (at ((X X)) Fb.pr)))
+  (def ga (-> (lim K) X) (seq (leg K a) .l))
+  (def gr (-> (lim K) X) (seq (leg K a) .r))
+  (def gb (-> (lim K) X) (leg K b)))
+(sketch Hc (ob X))
+(host Hc (ob X Int))
+(model Mc (-> Sc Hc) (ob X (record (l X) (r X))))
+(model Mci (-> Sc Hc) (ob X X))
+(over Hc
+  (theorem id-ok (= (at Mci ga) (at Mci gb)))
+  (theorem C-id (= (at Mci gr) (at Mci gb)))
+  (theorem pair-ok (= (at Mc ga) (at Mc gb)))
+  (theorem C-pair (= (at Mc gr) (at Mc gb))))
+
+; In place inside the expression of a declared model in an edge.
+(sketch G (def idp (a) (-> a a) id) (def fst (a) (-> (record (l a) (r a)) (record (l a) (r a))) (tupling (l .l) (r .l))))
+(sketch Fd (ob X) (ar q (-> X X)) (def h (-> X X) q))
+(sketch Sd (ob X))
+(model N (-> Fd Sd) (ob X (record (l X) (r X))) (ar q (at () G.idp)))
+(model N2 (-> Fd Sd) (ob X (record (l X) (r X))) (ar q (at () G.fst)))
+(over Sd
+  (dia K (vertex a (record (l X) (r X))) (vertex b (record (l X) (r X))) (edge a b (at N h)))
+  (def ga (-> (lim K) X) (seq (leg K a) .l))
+  (def gb (-> (lim K) X) (seq (leg K b) .l))
+  (def gr (-> (lim K) X) (seq (leg K a) .r))
+  (dia K2 (vertex a (record (l X) (r X))) (vertex b (record (l X) (r X))) (edge a b (at N2 h)))
+  (def ha (-> (lim K2) X) (seq (leg K2 a) .l))
+  (def hbr (-> (lim K2) X) (seq (leg K2 b) .r))
+  (def har (-> (lim K2) X) (seq (leg K2 a) .r))
+  (theorem own-ok (= ga gb))
+  (theorem own2-ok (= ha hbr))
+  (theorem C-own2 (= har hbr)))
+(model Md (-> Sd H) (ob X B))
+(over H
+  (theorem at-ok (= (at Md ga) (at Md gb)))
+  (theorem C-at (= (at Md ga) (at Md gr)))
+  (theorem at2-ok (= (at Md ha) (at Md hbr)))
+  (theorem C-at2 (= (at Md har) (at Md hbr)))
+  (theorem in2-ok (= (at ((X B)) Sd.ha) (at ((X B)) Sd.hbr)))
+  (theorem C-in2 (= (at ((X B)) Sd.har) (at ((X B)) Sd.hbr))))
+
+; Two edges that a captured instance would make equal at the unit:
+; each instance is the caller's and the edges differ.
+(sketch Gf (ob X)
+  (def pl (a) (-> (record (l a) (r a)) a) .l)
+  (def pr (a) (-> (record (l a) (r a)) a) .r))
+(sketch Ff (ob X) (ar q (-> X X))
+  (theorem C-unit (-> (record (l X) (r X)) X) (= (at ((X (record))) Gf.pl) (at ((X (record))) Gf.pr))))
+(sketch Sf (ob X))
+(model Nf (-> Ff Sf) (ob X X) (ar q id))
+(over Sf
+  (dia K (vertex a (record (l X) (r X))) (vertex b X) (vertex c X)
+    (edge a b (at Nf (from (record (l X) (r X)) (at ((X (record))) Gf.pl)))) (edge a c (at Nf (from (record (l X) (r X)) (at ((X (record))) Gf.pr)))))
+  (def gb (-> (lim K) X) (leg K b))
+  (def gc (-> (lim K) X) (leg K c))
+  (def gl (-> (lim K) X) (seq (leg K a) .l))
+  (theorem own-ok (= gl gb))
+  (theorem C-own (= gb gc)))
+(model Mf (-> Sf H) (ob X B))
+(over H
+  (theorem f-at-ok (= (at Mf gl) (at Mf gb)))
+  (theorem C-f-at (= (at Mf gb) (at Mf gc)))
+  (theorem f-in-ok (= (at ((X B)) Sf.gl) (at ((X B)) Sf.gb)))
+  (theorem C-f-in (= (at ((X B)) Sf.gb) (at ((X B)) Sf.gc))))
+
+; A symbol whose domain holds a diagram whose edge is a definition, which
+; takes the symbol: its typing must end.
+(sketch Fwd (ob X)
+  (def k (-> B B) id)
+  (dia K (vertex a B) (vertex b B) (edge a b k))
+  (ar p (-> (lim K) X))
+  (theorem identity (-> (lim K) X) (= p (seq id p)))
+  (theorem C-legs (-> (lim K) B) (= (leg K a) (seq (leg K a) (cases (false true.) (true false.))))))
+; A definition not admitted in the type of a symbol of a sketch: what the sketch defines takes the
+; symbol, so it uses the definition.
+(dia Eimp (vertex a (record)) (vertex b B) (edge a b true.) (edge a b false.))
+(def bad-imp (-> B (lim Eimp)) (mediate (cone Eimp (a (tupling)))))
+(dia Dimp (vertex a B) (vertex b (lim Eimp)) (edge a b bad-imp))
+(sketch Imp (ar p (-> (lim Dimp) (record)))
+  (def ignore (-> B B) id)
+  (theorem implicit (= ignore id))
+  (theorem C-implicit (= ignore (cases (false true.) (true false.)))))
+; A definition of the sketch being declared, used in place before a symbol declared after: the
+; symbol goes to itself.
+(sketch Late (def k (a) (-> a a) id)
+  (theorem before (-> B B) (= (at () k) id))
+  (theorem C-before (-> B B) (= (at () k) (cases (false true.) (true false.))))
+  (ob X)
+  (theorem after (-> B B) (= (at () k) id)))
+; The same with the symbol declared after the statement: what the sketch defines takes the later
+; symbol too, so its definition is not yet admitted there.
+(sketch Fut
+  (def ignore (-> B B) id)
+  (theorem before (= ignore id))
+  (def bad (-> B (lim Eimp)) (mediate (cone Eimp (a (tupling)))))
+  (dia D (vertex a B) (vertex b (lim Eimp)) (edge a b bad))
+  (ar p (-> (lim D) (record)))
+  (theorem after (= ignore id)))
+; A later definition that owes nothing, or owes what is proved, holds nothing back: what is placed
+; after it runs as it would without it.
+(sketch Good
+  (def ignore (-> B B) id)
+  (theorem before (= ignore id))
+  (def good (-> B B) id)
+  (dia D (vertex a B) (vertex b B) (edge a b good))
+  (ar p (-> (lim D) (record)))
+  (theorem after (= ignore id))
+  (theorem C-after (= ignore (cases (false true.) (true false.)))))
+(dia Etrue (vertex a (record)) (vertex b B) (edge a b true.) (edge a b true.))
+(sketch GoodDebt
+  (def ignore (-> B B) id)
+  (theorem before (= ignore id))
+  (def okd (-> B (lim Etrue)) (mediate (cone Etrue (a (tupling)))))
+  (dia D (vertex a B) (vertex b (lim Etrue)) (edge a b okd))
+  (ar p (-> (lim D) (record)))
+  (theorem after (= ignore id)))

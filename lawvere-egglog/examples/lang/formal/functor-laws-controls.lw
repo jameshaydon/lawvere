@@ -1,0 +1,14 @@
+; False control of the functor laws: the list functor does not identify two parallel arrows.
+(sketch Monoid (ob c) (ar e (-> (record) c)) (ar m (-> (tuple c c) c))
+  (law assoc (-> (tuple c c c) c)
+    (= (seq (tupling (1 (seq (tupling (1 .1) (2 .2)) m)) (2 .3)) m)
+       (seq (tupling (1 .1) (2 (seq (tupling (1 .2) (2 .3)) m))) m)))
+  (law unitL (= (seq (tupling (1 (seq (tupling) e)) (2 id)) m) id))
+  (law unitR (= (seq (tupling (1 id) (2 (seq (tupling) e))) m) id)))
+(extend Seq Monoid (ob x) (ar gen (-> x c)))                     ; a monoid with elements named by x
+
+(functor Free (-> Base Seq) (free Seq x))                        ; the free monoid on its elements
+(functor List (-> Base Base) (seq Free c))                       ; lists: a left adjoint, then a leg
+
+(sketch Parallel (ob a) (ob b) (ar f (-> a b)) (ar f2 (-> a b)))
+(over Parallel (theorem list-map-parallel (-> (seq a List) (seq b List)) (= (map List f) (map List f2))))

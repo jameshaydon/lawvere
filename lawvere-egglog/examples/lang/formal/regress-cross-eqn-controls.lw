@@ -1,0 +1,9 @@
+; A theorem between functors named like a later one of another sketch.
+; swap (S twice is the identity) is true and proved; before and Pair.swap (S is the identity) are
+; false; the later Pair.swap must not be used for before.
+(sketch Pair (ob x) (ar a (-> x x)) (ar b (-> x x)))
+(model S (-> Pair Pair) (ob x x) (ar a b) (ar b a))
+(theorem swap (= (seq S S) id))
+(over Pair (theorem before (= S id)))
+(over Pair (theorem swap (= S id)))
+(over Pair (theorem after (-> x x) (= a b)))

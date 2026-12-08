@@ -1,0 +1,15 @@
+; missing-model-witness and foreign-sketch-laws: the pinned theories beside this file use
+; a theorem at every model of a free sketch where the sketch has no model, and a law of one
+; sketch outside it; neither may be certified. From examples/lang/emission-controls.lw.
+(alias B (variant (false (record)) (true (record))))
+(data Void () (variant (loop Void)))
+(def yes0 (X) (-> X B) (seq (tupling) true.))
+(def no0 (X) (-> X B) (seq (tupling) false.))
+(def first0 (X Y) (-> (tuple X Y) X) .1)
+(theorem vacuity (X) (-> (tuple X Void) B) (= (seq .1 yes0) (seq .1 no0)))
+(sketch Local (ob A) (ar witness (-> A Void)))
+(over Local (theorem collapse (-> A B) (= yes0 (seq (tupling (1 id) (2 witness)) first0 yes0) no0)))
+(over Local (theorem collapse-erased (-> A B) (= (seq (tupling (1 id) (2 witness)) .1 yes0) no0)))
+(theorem C-missing-model-witness (-> (record) B) (= yes0 no0))
+(sketch Away (law inconsistent (-> (record) B) (= true. false.)))
+(theorem C-foreign-sketch-law (-> (record) B) (= true. false.))

@@ -1,0 +1,45 @@
+; Products and sums in the formal kernel,
+; from source: over a sketch whose arrow symbols are
+; the arrows of the statements, at its generic model, written with tuplings, projections, cases and injections.
+; Read with lawvere prove --formal: it declares no functor.
+(sketch PS (ob a b a2 b2 a3 b3 z w c c2)
+  (ar f (-> z a)) (ar g (-> z b)) (ar f2 (-> z a)) (ar h (-> w z)) (ar k (-> z (tuple a b)))
+  (ar u (-> a a2)) (ar v (-> b b2)) (ar u2 (-> a2 a3)) (ar v2 (-> b2 b3))
+  (ar p (-> a c)) (ar q (-> b c)) (ar p2 (-> a c)) (ar r (-> c c2)) (ar j (-> (variant (1 a) (2 b)) c)))
+(over PS
+  ; products
+  (theorem pair-beta-1 (-> z a) (= (seq (tupling (1 f) (2 g)) .1) f))
+  (theorem pair-beta-2 (-> z b) (= (seq (tupling (1 f) (2 g)) .2) g))
+  (theorem pair-eta (-> (tuple a b) (tuple a b)) (= (tupling (1 .1) (2 .2)) id))
+  (theorem pair-ext (-> z (tuple a b)) (= (tupling (1 (seq k .1)) (2 (seq k .2))) k))
+  (theorem pair-fusion (-> w (tuple a b)) (= (seq h (tupling (1 f) (2 g))) (tupling (1 (seq h f)) (2 (seq h g)))))
+  (theorem pair-map (-> z (tuple a2 b2))
+    (= (seq (tupling (1 f) (2 g)) (tupling (1 (seq .1 u)) (2 (seq .2 v)))) (tupling (1 (seq f u)) (2 (seq g v)))))
+  (theorem proj-natural (-> (tuple a b) a2) (= (seq (tupling (1 (seq .1 u)) (2 (seq .2 v))) .1) (seq .1 u)))
+  (theorem swap-swap (-> (tuple a b) (tuple a b)) (= (seq (tupling (1 .2) (2 .1)) (tupling (1 .2) (2 .1))) id))
+  (theorem swap-natural (-> (tuple a b) (tuple b2 a2))
+    (= (seq (tupling (1 (seq .1 u)) (2 (seq .2 v))) (tupling (1 .2) (2 .1)))
+       (seq (tupling (1 .2) (2 .1)) (tupling (1 (seq .1 v)) (2 (seq .2 u))))))
+  (theorem prod-functor (-> (tuple a b) (tuple a3 b3))
+    (= (seq (tupling (1 (seq .1 u)) (2 (seq .2 v))) (tupling (1 (seq .1 u2)) (2 (seq .2 v2))))
+       (tupling (1 (seq .1 u u2)) (2 (seq .2 v v2)))))
+  (theorem assoc-round-trip (-> (tuple (tuple a b) c) (tuple (tuple a b) c))
+    (= (seq (tupling (1 (seq .1 .1)) (2 (tupling (1 (seq .1 .2)) (2 .2))))
+            (tupling (1 (tupling (1 .1) (2 (seq .2 .1)))) (2 (seq .2 .2))))
+       id))
+  (theorem diagonal-natural (-> w (tuple z z))
+    (= (seq h (tupling (1 id) (2 id))) (seq (tupling (1 id) (2 id)) (tupling (1 (seq .1 h)) (2 (seq .2 h))))))
+  ; sums: the same four rules, the other side
+  (theorem copair-beta-1 (-> a c) (= (seq 1. (cases (1 p) (2 q))) p))
+  (theorem copair-beta-2 (-> b c) (= (seq 2. (cases (1 p) (2 q))) q))
+  (theorem copair-eta (-> (variant (1 a) (2 b)) (variant (1 a) (2 b))) (= (cases (1 1.) (2 2.)) id))
+  (theorem copair-ext (-> (variant (1 a) (2 b)) c) (= (cases (1 (seq 1. j)) (2 (seq 2. j))) j))
+  (theorem copair-fusion (-> (variant (1 a) (2 b)) c2) (= (seq (cases (1 p) (2 q)) r) (cases (1 (seq p r)) (2 (seq q r)))))
+  (theorem coswap-coswap (-> (variant (1 a) (2 b)) (variant (1 a) (2 b)))
+    (= (seq (cases (1 2.) (2 1.)) (cases (1 2.) (2 1.))) id))
+  (theorem sum-functor (-> (variant (1 a) (2 b)) (variant (1 a3) (2 b3)))
+    (= (seq (cases (1 (seq u 1.)) (2 (seq v 2.))) (cases (1 (seq u2 1.)) (2 (seq v2 2.))))
+       (cases (1 (seq u u2 1.)) (2 (seq v v2 2.)))))
+  ; both at once: a case of pairs, then a projection
+  (theorem case-of-pairs (-> (variant (1 a) (2 b)) (variant (1 a) (2 b)))
+    (= (seq (to (tuple c (variant (1 a) (2 b))) (cases (1 (tupling (1 p) (2 1.))) (2 (tupling (1 q) (2 2.))))) .2) id)))

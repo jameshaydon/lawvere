@@ -1,0 +1,14 @@
+; A regression test: the lines pinned under expected/ are what it checks.
+(sketch S (ob c x) (ar op (-> (tuple c c) c)) (ar gen (-> x c))
+  (law left (-> (tuple c c) c) (= op .1)))
+(data T (X) (free S (x X)))
+(model OK (-> S S))
+(model Bad (-> S S) (ar op .2))
+(over S
+  (def badalias (-> (T x) c) (fold T Bad))
+  (def alias2 (-> (T x) c) badalias)
+  (theorem direct (-> (T x) c) (= (fold T Bad) (fold T Bad)))
+  (theorem from-alias (-> (T x) c) (= alias2 alias2))
+  (theorem compose (-> (T x) c) (= (fold T (seq OK Bad)) (fold T (seq OK Bad))))
+  (theorem at-form (-> x c) (= (at (seq Bad id) gen) gen))
+  (theorem at-name (-> x c) (= (at Bad gen) gen)))

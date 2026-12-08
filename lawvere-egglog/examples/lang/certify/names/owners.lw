@@ -1,0 +1,6 @@
+; kind-blind-verdict-gate: a definition's debt and a theorem of one name; only the
+; debt is proved, and certified, and certify ends 0.
+(alias B (variant (false (record)) (true (record))))
+(dia D (vertex a B) (vertex b B) (edge a b id) (edge a b id))
+(def same (-> B (lim D)) (mediate (cone D (a id))))
+(theorem same (-> (record) B) (= true. false.))

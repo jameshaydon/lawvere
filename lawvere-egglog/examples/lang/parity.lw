@@ -1,0 +1,22 @@
+; The parity quotient: the coequaliser of the naturals by id and plusTwo, a colimit with edges.
+; isOdd is the mediating arrow of a cocone out of it, which owes (seq plusTwo odd) = (seq id odd),
+; proved by induction; it is admitted, and computes, only then. flip, the successor on the
+; quotient, owes that succ respects the gluing. Statements out of the quotient are compared after
+; its injection at b, every element being one.
+
+(data Nat () (variant (zero (record)) (succ Nat)))
+(alias Bool (variant (false (record)) (true (record))))
+(def not (-> Bool Bool) (cases (false true.) (true false.)))
+(def odd (-> Nat Bool) (fold Nat (cases (zero false.) (succ not))))
+(def plusTwo (-> Nat Nat) (seq succ succ))
+
+(dia Parity (vertex a Nat) (vertex b Nat) (edge a b id) (edge a b plusTwo))
+(alias Mod2 (colim Parity))
+
+(def isOdd (-> Mod2 Bool) (mediate (cocone Parity (b odd))))
+(theorem isOdd-computes (= (seq (coleg Parity b) isOdd) odd))
+(theorem glue (= (seq succ succ (coleg Parity b)) (coleg Parity b)))
+(def flip (-> Mod2 Mod2) (mediate (cocone Parity (b (seq succ (coleg Parity b))))))
+(theorem isOdd-flip (= (seq flip isOdd) (seq isOdd not)))
+(theorem flip-flip (= (seq flip flip) id))
+(theorem C-flip-is-id (= flip id))

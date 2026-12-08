@@ -1,0 +1,9 @@
+name = "lawvere-next"
+defaultTargets = ["LawvereNext", "lawvere"]
+
+[[lean_lib]]
+name = "LawvereNext"
+
+[[lean_exe]]
+name = "lawvere"
+root = "LawvereNext.Lang.Main"

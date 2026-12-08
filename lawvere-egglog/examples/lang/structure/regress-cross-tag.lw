@@ -1,0 +1,5 @@
+; A regression test: the lines pinned under expected/ are what it checks.
+(sketch P (ob t c) (ar comp (-> t c)) (law refl (= comp comp)))
+(data T (X) (free P (t X)))
+(sketch P-at (ob t c) (ar gen (-> t c)))
+(theorem fine (A) (-> A (T A)) (= T.comp T.comp))

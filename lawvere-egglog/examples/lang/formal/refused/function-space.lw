@@ -1,0 +1,2 @@
+; A function space is not a functor former in this design.
+(functor F (-> Base Base) (=> id id))

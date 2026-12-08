@@ -1,0 +1,8 @@
+; ambiguous-admission-labels: two admitted statements printed alike (A's B.fact and
+; A.B's fact): what rests on either is refused by the gate.
+(sketch A (ob X) (ar f (-> X X))
+  (theorem B.fact (-> X X) (= (seq f f) f)) (admit B.fact)
+  (theorem use-f (-> X X) (= (seq f f f) f)))
+(sketch A.B (ob X) (ar g (-> X X))
+  (theorem fact (-> X X) (= (seq g g) id)) (admit fact)
+  (theorem use-g (-> X X) (= (seq g g g) g)))

@@ -1,0 +1,34 @@
+; The withheld-lemma controls N4 and N1 of the filter lemmas, in source: true
+; statements that need a lemma, stated here without it. Neither may be proved: filter-comm
+; without the commutativity of and, filter-concat without filter-append.
+
+(data List (X) (variant (nil (record)) (cons (record (head X) (tail (List X))))))
+(alias Bool (variant (false (record)) (true (record))))
+
+(def and (-> (record (l Bool) (r Bool)) Bool)
+  (seq (tupling (1 .r) (2 .l)) (run (cases (true ask) (false (seq (tupling) false.))))))
+
+(def append (X) (-> (record (l (List X)) (r (List X))) (List X))
+  (seq (tupling (1 .r) (2 .l)) (run (fold List (cases (nil ask) (cons cons))))))
+
+(def concat (X) (-> (List (List X)) (List X))
+  (fold List (cases (nil nil) (cons (seq (tupling (l .head) (r .tail)) append)))))
+
+(sketch Pred (ob X) (ar p (-> X Bool)))
+(over Pred
+  (def filter (-> (List X) (List X))
+    (fold List (cases
+      (nil nil)
+      (cons (seq (tupling (1 id) (2 (seq .head p)))
+                 (run (cases (true (seq ask cons)) (false (seq ask .tail))))))))))
+
+(extend Preds Pred (ar q (-> X Bool)))
+
+(over Preds
+  (theorem filter-and both (= (seq (at ((p q)) filter) filter) (at ((p (seq (tupling (l q) (r p)) and))) filter)))
+  (theorem N4-filter-comm-without-and-comm
+    (= (seq (at ((p q)) filter) filter) (seq filter (at ((p q)) filter)))))
+
+(over Pred
+  (theorem N1-filter-concat-without-filter-append both
+    (= (seq concat filter) (seq (map List filter) concat))))

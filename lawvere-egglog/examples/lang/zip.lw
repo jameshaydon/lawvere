@@ -1,0 +1,31 @@
+; Lists of equal length, as the fibre product of the lists of A and of B over Nat by their
+; lengths, over a sketch of two objects; unzip into it, whose cone owes that the two lengths
+; agree; zip out of it, by a fold of the first list into functions of the second; and zip after
+; unzip is the identity.
+
+(data Nat () (variant (zero (record)) (succ Nat)))
+(data List (X) (variant (nil (record)) (cons (record (head X) (tail (List X))))))
+(def length (X) (-> (List X) Nat) (fold List (cases (nil zero) (cons (seq .tail succ)))))
+
+; A list taken apart once: the inverse of its constructors, as a fold (Lambek).
+(def out (X) (-> (List X) (variant (nil (record)) (cons (record (head X) (tail (List X))))))
+  (fold List (cases (nil nil.) (cons (seq (tupling (head .head) (tail (seq .tail (cases (nil nil) (cons cons))))) cons.)))))
+(theorem out-in (X) (= (seq out (cases (nil nil) (cons cons))) (from (List X) id)))
+
+(sketch Two (ob A B))
+(over Two
+  (dia Zip (vertex l (List A)) (vertex r (List B)) (vertex n Nat) (edge l n length) (edge r n length))
+  ; The leg at n is (seq (map List .1) length), by the edge l n; the edge r n owes the lengths' agreement.
+  (def unzip (-> (List (tuple A B)) (lim Zip)) (mediate (cone Zip (l (map List .1)) (r (map List .2)))))
+  ; The pairs of the first list with the second, as far as both go.
+  (def zipF (-> (List A) (=> (List B) (List (tuple A B))))
+    (fold List (cases
+      (nil (curry (seq (tupling) nil)))
+      (cons (curry (seq (tupling (1 .1) (2 (seq .2 out)))
+        (run (cases
+          (nil (seq (tupling) nil))
+          (cons (seq (tupling (head (tupling (1 (seq ask .head)) (2 .head)))
+                              (tail (seq (tupling (1 (seq ask .tail)) (2 .tail)) ev)))
+                     cons))))))))))
+  (def zip (-> (lim Zip) (List (tuple A B))) (seq (tupling (1 (seq (leg Zip l) zipF)) (2 (leg Zip r))) ev))
+  (theorem zip-unzip (= (seq unzip zip) id)))

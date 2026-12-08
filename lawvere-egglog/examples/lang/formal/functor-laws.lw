@@ -1,0 +1,22 @@
+; The list functor preserves composites and identities: (map Free) and (map List) at a composite of
+; two arrows of a context, and at the identity. Free and List are functors, with no variable; their
+; action on arrows is a definition by the mediator.
+(sketch Monoid (ob c) (ar e (-> (record) c)) (ar m (-> (tuple c c) c))
+  (law assoc (-> (tuple c c c) c)
+    (= (seq (tupling (1 (seq (tupling (1 .1) (2 .2)) m)) (2 .3)) m)
+       (seq (tupling (1 .1) (2 (seq (tupling (1 .2) (2 .3)) m))) m)))
+  (law unitL (= (seq (tupling (1 (seq (tupling) e)) (2 id)) m) id))
+  (law unitR (= (seq (tupling (1 id) (2 (seq (tupling) e))) m) id)))
+(extend Seq Monoid (ob x) (ar gen (-> x c)))                     ; a monoid with elements named by x
+
+(functor Free (-> Base Seq) (free Seq x))                        ; the free monoid on its elements
+(functor List (-> Base Base) (seq Free c))                       ; lists: a left adjoint, then a leg
+
+(sketch Two (ob a) (ob b) (ob d) (ar f (-> a b)) (ar g (-> b d)))
+(over Two
+  (theorem free-map-seq (-> (seq a Free) (seq d Free)) (= (map Free (seq f g)) (seq (map Free f) (map Free g))))
+  (theorem list-map-seq (-> (seq a List) (seq d List)) (= (map List (seq f g)) (seq (map List f) (map List g)))))
+(theorem list-map-id (-> List List) (= (map List id) id))
+; the same functor written in place
+(over Two (theorem list-map-seq-in-place (-> (seq a List) (seq d List))
+  (= (map (seq Free c) (seq f g)) (seq (map List f) (map (seq Free c) g)))))

@@ -1,0 +1,5 @@
+; A regression test: the lines pinned under expected/ are what it checks.
+(sketch S (ob x c) (ar gen (-> x c)) (law refl (= gen gen)))
+(data T (X) (free S (x X)))
+(def singleton (-> (record) (T (record))) (at (T (record)) gen))
+(theorem singleton-is-gen (-> (record) (T (record))) (= singleton T.gen))

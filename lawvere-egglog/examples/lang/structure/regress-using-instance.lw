@@ -1,0 +1,7 @@
+; A regression test: the lines pinned under expected/ are what it checks.
+(def same (X) (-> X X) id)
+(sketch S (ob int)
+  (realises on-unit (-> (record) (record)) (code (tupling)) (meaning same) (input id) (output id))
+  (project selected (use on-unit) (rep (record) (record) (read id) (store id))))
+(host S (ob int Int))
+(eval S (seq 17 same))

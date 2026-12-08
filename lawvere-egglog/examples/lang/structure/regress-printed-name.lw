@@ -1,0 +1,8 @@
+; A regression test: the lines pinned under expected/ are what it checks.
+(alias B (variant (false (record)) (true (record))))
+(def meaning (-> B B) id)
+(sketch A (theorem B.same (-> (record) B) (= true. false.)))
+(sketch A.B (realises same (-> B B) (code id) (meaning meaning) (input id) (output id))
+  (project selected (use same) (rep B B (read id) (store id))))
+(host A.B)
+(eval A.B (seq true. meaning))

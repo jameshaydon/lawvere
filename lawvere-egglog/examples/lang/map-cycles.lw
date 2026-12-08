@@ -1,0 +1,25 @@
+; Lemmas that make a list a map of a map of itself, as map f then map g is the identity: after
+; them map composition must not go round the cycle without end. The first is X6 of
+; examples/lang/edges.lw with Bool for its context Mod2: xor with the context, twice.
+
+(data List (X) (variant (nil (record)) (cons (record (head X) (tail (List X))))))
+(alias Bool (variant (false (record)) (true (record))))
+
+(def not (-> Bool Bool) (cases (false true.) (true false.)))
+(def xor (-> (tuple Bool Bool) Bool) (seq (tupling (1 .2) (2 .1)) (run (cases (true (seq ask not)) (false ask)))))
+(theorem not-twice (= (seq not not) id))
+(theorem xor-true (-> Bool Bool) (= (seq (tupling (1 (seq (tupling) true.)) (2 id)) xor) not))
+(theorem xor-self (-> Bool Bool) (= (seq (tupling (1 id) (2 id)) xor) (seq (tupling) false.)))
+(theorem xor-twice (-> (tuple Bool Bool) Bool) (= (seq (tupling (1 xor) (2 .2)) xor) .1))
+
+; Each element xor the context.
+(def flip (-> (tuple Bool (List Bool)) (List Bool)) (run (map List (seq (tupling (1 id) (2 ask)) xor))))
+(theorem flip-twice (-> (tuple Bool (List Bool)) (List Bool)) (= (seq (tupling (1 .1) (2 flip)) flip) .2))
+(theorem map-not-twice (= (seq (map List not) (map List not)) (from (List Bool) id)))
+
+; False: not proved.
+(theorem flip-once-wrong (-> (tuple Bool (List Bool)) (List Bool)) (= flip .2))
+(theorem flip-thrice-wrong (-> (tuple Bool (List Bool)) (List Bool))
+  (= (seq (tupling (1 .1) (2 (seq (tupling (1 .1) (2 flip)) flip))) flip) .2))
+(theorem map-not-wrong (= (map List not) (from (List Bool) id)))
+(theorem map-not-thrice-wrong (= (seq (map List not) (map List not) (map List not)) (from (List Bool) id)))

@@ -1,0 +1,75 @@
+; Beside the refusals pinned in LawvereNext/Lang/EvalTests.lean: for each,
+; a true statement of its shape, which must be proved, and a false neighbour, which must not.
+
+(alias B (variant (false (record)) (true (record))))
+(data Void () (variant (loop Void)))
+(sketch BoxF (ob Field Sort) (ar box (-> Field Sort)))
+
+; inplace-data-name-capture: a model in place of a definition of another sketch that has a data
+; type, at ends that do not mention it, where this sketch has a data type of the same name with
+; another field. The definition's body is read in its own sketch, by the prover and on samples.
+(sketch H0)
+(host H0)
+(over H0
+  (data T (free BoxF (Field B)) (at (Sort T)))
+  (def roundtrip (-> B B) (seq box (fold T (box id)))))
+(sketch H1)
+(host H1)
+(over H1
+  (data T (free BoxF (Field Void)) (at (Sort T)))
+  (theorem capture-ok (-> B B) (= (at () H0.roundtrip) id))
+  (theorem C-capture (-> B B) (= (at () H0.roundtrip) (cases (false true.) (true false.)))))
+
+; The same in one sketch: a model in place at a data type of the sketch, moving an arrow symbol
+; and no object symbol, over which the data type is made.
+(sketch Boxes (ob X) (ar plus (-> (record (l X) (r X)) X)))
+(host Boxes (ob X Int) (ar plus Int.add))
+(over Boxes
+  (data U (free BoxF (Field X)) (at (Sort U)))
+  (def wrap (-> X U) box)
+  (def unwrap (-> U X) (fold U (box id)))
+  (theorem inplace-ok (-> X X) (= (seq (at ((plus .l)) wrap) unwrap) id))
+  (theorem C-inplace (-> X X) (= (seq (at ((plus .l)) wrap) unwrap) (seq (tupling (l id) (r id)) plus))))
+
+; ends-def-edge-object-symbol: a diagram at the ends of an expression at a model that moves its
+; vertices' object symbol, its edges primitives: translated with its ends, and proved.
+(sketch S (ob X) (ar p (-> X X))
+  (dia K (vertex a X) (vertex b X) (edge a b id))
+  (def g (-> (lim K) X) (leg K a)))
+(sketch H)
+(host H)
+(model M (-> S H) (ob X B) (ar p id))
+(over H
+  (theorem moved-ok (= (at M g) (leg (diagram (vertex a B) (vertex b B) (edge a b id)) a)))
+  (theorem C-moved (= (at M g) (seq (leg (diagram (vertex a B) (vertex b B) (edge a b id)) a) (cases (false true.) (true false.))))))
+
+; inplace-image-hides-moved-symbol: an edge at a model in place whose images use no symbol of
+; the sketch, though one of the sketch's has the name of the inner sketch's symbol and the model
+; moves it.
+(sketch F (ar q (-> B B)) (def f (-> B B) q))
+(sketch S2 (ar q (-> B B))
+  (dia K2 (vertex a B) (vertex b B) (edge a b (at ((q id)) F.f)))
+  (def g2 (-> (lim K2) B) (leg K2 a)))
+(sketch H2)
+(host H2)
+(model M2 (-> S2 H2) (ar q (cases (false true.) (true false.))))
+(over H2
+  (theorem image-ok (= (at M2 g2) (leg (diagram (vertex a B) (vertex b B) (edge a b (at ((q id)) F.f))) a)))
+  (theorem C-image (= (at M2 g2) (seq (at M2 g2) (cases (false true.) (true false.))))))
+
+; model-in-edge-inner-captured: an edge at a model of another sketch, whose object symbol has the
+; name of one the outer model moves: the expression of that `at` keeps its own sketch's objects.
+(sketch F3 (ob X) (ar q (-> X X)))
+(sketch S3 (ob X))
+(model N3 (-> F3 S3) (ob X (record (l X) (r X))) (ar q id))
+(over S3
+  (dia K3 (vertex a (record (l X) (r X))) (vertex b (record (l X) (r X))) (edge a b (at N3 (seq q (to X id)))))
+  (def ga (-> (lim K3) X) (seq (leg K3 a) .l))
+  (def gb (-> (lim K3) X) (seq (leg K3 b) .l))
+  (def gr (-> (lim K3) X) (seq (leg K3 a) .r)))
+(sketch H3)
+(host H3)
+(model M3 (-> S3 H3) (ob X B))
+(over H3
+  (theorem inner-ok (= (at M3 ga) (at M3 gb)))
+  (theorem C-inner (= (at M3 ga) (at M3 gr))))

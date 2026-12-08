@@ -1,0 +1,254 @@
+; A tour of the language in one file. The flagship,
+; Gibbons' radix sort, is in
+; gibbons.lw. Each part shows one thing the language or its prover does, and ends with controls:
+; statements named C-…, which are false and must not be proved, or definitions whose debts are
+; false and must not be admitted.
+;   1  data types and folds                      5  two arguments, and a test in a branch
+;   2  theorems, and the induction found         6  a parameter at another model
+;   3  parameters, and the action on arrows      7  a quotient: the integers
+;   4  functions as values                       8  a refinement: lists of equal length
+
+; ---- 1. Data types and folds. A data type is the initial algebra of its body; `fold` is the
+; only recursion, into any object. A fold that needs a second argument is run in its context:
+; plus recurses on .l and reads .r by `ask`.
+
+(data Nat () (variant (zero (record)) (succ Nat)))
+(data List (X) (variant (nil (record)) (cons (record (head X) (tail (List X))))))
+(data Tree (X) (variant (leaf (record)) (node (record (l (Tree X)) (x X) (r (Tree X))))))
+(alias Bool (variant (false (record)) (true (record))))
+
+(def plus (-> (record (l Nat) (r Nat)) Nat)
+  (seq (tupling (1 .r) (2 .l)) (run (fold Nat (cases (zero ask) (succ succ))))))
+(def mult (-> (record (l Nat) (r Nat)) Nat)
+  (seq (tupling (1 .r) (2 .l)) (run (fold Nat (cases (zero zero) (succ (seq (tupling (l ask) (r id)) plus)))))))
+
+(def append (X) (-> (record (l (List X)) (r (List X))) (List X))
+  (seq (tupling (1 .r) (2 .l)) (run (fold List (cases (nil ask) (cons cons))))))
+(def single (X) (-> X (List X)) (seq (tupling (head id) (tail (seq (tupling) nil))) cons))
+(def length (X) (-> (List X) Nat) (fold List (cases (nil zero) (cons (seq .tail succ)))))
+(def sum (-> (List Nat) Nat) (fold List (cases (nil zero) (cons (seq (tupling (l .head) (r .tail)) plus)))))
+(def rev (X) (-> (List X) (List X))
+  (fold List (cases (nil nil) (cons (seq (tupling (l .tail) (r (seq .head single))) append)))))
+(def concat (X) (-> (List (List X)) (List X))
+  (fold List (cases (nil nil) (cons (seq (tupling (l .head) (r .tail)) append)))))
+
+(def mirror (X) (-> (Tree X) (Tree X))
+  (fold Tree (cases (leaf leaf) (node (seq (tupling (l .r) (x .x) (r .l)) node)))))
+(def size (X) (-> (Tree X) Nat)
+  (fold Tree (cases (leaf zero) (node (seq (tupling (l .l) (r .r)) plus succ)))))
+(def flat (X) (-> (Tree X) (List X))
+  (fold Tree (cases (leaf nil) (node (seq (tupling (l .l) (r (seq (tupling (head .x) (tail .r)) cons))) append)))))
+
+; ---- 2. A theorem is an equation between two arrows. Nobody says "by induction": when the
+; direct search fails the driver tries induction on each component of the source. A proved
+; theorem is a rule for those after it (`both`: in both directions; `norule`: not at all), so
+; the order is the order of a textbook. mult-comm and distrib are not needed again.
+
+(theorem plus-zero (-> Nat Nat) (= (seq (tupling (l id) (r (seq (tupling) zero))) plus) id))
+(theorem plus-succ both (-> (record (l Nat) (r Nat)) Nat)
+  (= (seq (tupling (l .l) (r (seq .r succ))) plus) (seq plus succ)))
+(theorem plus-comm (-> (record (l Nat) (r Nat)) Nat) (= (seq (tupling (l .r) (r .l)) plus) plus))
+(theorem plus-assoc both (-> (record (l (record (l Nat) (r Nat))) (r Nat)) Nat)
+  (= (seq (tupling (l (seq .l plus)) (r .r)) plus)
+     (seq (tupling (l (seq .l .l)) (r (seq (tupling (l (seq .l .r)) (r .r)) plus))) plus)))
+(theorem mult-zero (-> Nat Nat) (= (seq (tupling (l id) (r (seq (tupling) zero))) mult) (seq (tupling) zero)))
+(theorem mult-succ (-> (record (l Nat) (r Nat)) Nat)
+  (= (seq (tupling (l .l) (r (seq .r succ))) mult) (seq (tupling (l .l) (r mult)) plus)))
+(theorem mult-comm norule (-> (record (l Nat) (r Nat)) Nat) (= (seq (tupling (l .r) (r .l)) mult) mult))
+(theorem distrib norule (-> (record (l (record (l Nat) (r Nat))) (r Nat)) Nat)
+  (= (seq (tupling (l (seq .l plus)) (r .r)) mult)
+     (seq (tupling (l (seq (tupling (l (seq .l .l)) (r .r)) mult)) (r (seq (tupling (l (seq .l .r)) (r .r)) mult))) plus)))
+
+(theorem append-nil (X) (-> (List X) (List X)) (= (seq (tupling (l id) (r (seq (tupling) nil))) append) id))
+(theorem append-assoc both (X) (-> (record (l (record (l (List X)) (r (List X)))) (r (List X))) (List X))
+  (= (seq (tupling (l (seq .l append)) (r .r)) append)
+     (seq (tupling (l (seq .l .l)) (r (seq (tupling (l (seq .l .r)) (r .r)) append))) append)))
+(theorem length-append (X) (-> (record (l (List X)) (r (List X))) Nat)
+  (= (seq append length) (seq (tupling (l (seq .l length)) (r (seq .r length))) plus)))
+(theorem rev-append (X) (-> (record (l (List X)) (r (List X))) (List X))
+  (= (seq append rev) (seq (tupling (l (seq .r rev)) (r (seq .l rev))) append)))
+(theorem rev-twice (X) (-> (List X) (List X)) (= (seq rev rev) id))
+(theorem mirror-mirror (X) (-> (Tree X) (Tree X)) (= (seq mirror mirror) id))
+(theorem size-mirror (X) (-> (Tree X) Nat) (= (seq mirror size) size))
+(theorem length-flat (X) (-> (Tree X) Nat) (= (seq flat length) size))
+(theorem flat-mirror (X) (-> (Tree X) (List X)) (= (seq mirror flat) (seq flat rev)))
+
+; Both are refuted by running the two sides on a sample, before the prover is asked.
+(theorem C-rev-is-id (X) (-> (List X) (List X)) (= rev id))
+(theorem C-flat-ignores-mirror (X) (-> (Tree X) (List X)) (= (seq mirror flat) flat))
+
+; ---- 3. A parameter is a symbol of a sketch, and a theorem over a sketch with no law holds at
+; every model. `(map List f)` is the action of List on an arrow; its fusion and the comparison
+; of two maps come from the declaration of List. The last control has no sample to refute it,
+; since A and B are abstract: it goes to the prover, and is not proved.
+
+(sketch Fun (ob A B) (ar f (-> A B)))
+(over Fun
+  (theorem map-append (-> (record (l (List A)) (r (List A))) (List B))
+    (= (seq append (map List f)) (seq (tupling (l (seq .l (map List f))) (r (seq .r (map List f)))) append)))
+  (theorem rev-natural (-> (List A) (List B)) (= (seq rev (map List f)) (seq (map List f) rev)))
+  (theorem concat-map (-> (List (List A)) (List B))
+    (= (seq concat (map List f)) (seq (map List (map List f)) concat)))
+  (theorem flat-map (-> (Tree A) (List B)) (= (seq (map Tree f) flat) (seq flat (map List f))))
+  (theorem C-map-loses-order (-> (List A) (List B)) (= (seq rev (map List f)) (map List f))))
+
+; ---- 4. Functions are values. qrev is a fold into a function space, the accumulator its
+; argument; a statement into a function space is compared uncurried. The last theorem is a
+; chain: each step is proved, here by the two theorems before it used as rules.
+
+(def qrev (X) (-> (List X) (=> (List X) (List X)))
+  (fold List (cases
+    (nil (curry .2))
+    (cons (curry (seq (tupling (1 (seq .1 .tail)) (2 (seq (tupling (head (seq .1 .head)) (tail .2)) cons))) ev))))))
+(def fastrev (X) (-> (List X) (List X)) (seq (tupling (1 qrev) (2 (seq (tupling) nil))) ev))
+
+(theorem qrev-append (X) (-> (tuple (List X) (List X)) (List X))
+  (= (seq (tupling (1 (seq .1 qrev)) (2 .2)) ev) (seq (tupling (l (seq .1 rev)) (r .2)) append)))
+(theorem fastrev-agrees (X) (-> (List X) (List X)) (= fastrev rev))
+(theorem fastrev-twice (X) (-> (List X) (List X)) (= (seq fastrev fastrev) (seq rev rev) id))
+(theorem C-fastrev-is-id (X) (-> (List X) (List X)) (= fastrev id))
+
+; ---- 5. Two arguments, and a test in a branch. A fold sees the result of the recursion, not the
+; argument: taking a number apart is itself a fold (outN, with its Lambek lemma), and a fold that
+; needs the original keeps it beside the result (insP). le and max recurse on both arguments, as
+; folds into functions. Insertion tests a comparison in a branch; that it adds one to the length
+; and its element to the sum is proved through both outcomes of the test.
+
+(alias NatF (variant (zero (record)) (succ Nat)))
+(def outN (-> Nat NatF) (fold Nat (cases (zero zero.) (succ (seq (cases (zero zero) (succ succ)) succ.)))))
+(theorem outN-in (-> Nat Nat) (= (seq outN (cases (zero zero) (succ succ))) id))
+
+(def le (-> Nat (=> Nat Bool))
+  (fold Nat (cases
+    (zero (curry (seq (tupling) true.)))
+    (succ (curry (seq (tupling (1 .1) (2 (seq .2 outN)))
+      (run (cases (zero (seq (tupling) false.))
+                  (succ (seq (tupling (1 ask) (2 id)) ev))))))))))
+(def max (-> Nat (=> Nat Nat))
+  (fold Nat (cases
+    (zero (curry .2))
+    (succ (curry (seq (tupling (1 .1) (2 (seq .2 outN)))
+      (run (cases (zero (seq (tupling (1 ask) (2 zero)) ev succ))
+                  (succ (seq (tupling (1 ask) (2 id)) ev succ))))))))))
+
+(theorem le-refl (-> Nat Bool) (= (seq (tupling (1 le) (2 id)) ev) (seq (tupling) true.)))
+(theorem le-plus (-> (record (l Nat) (r Nat)) Bool) (= (seq (tupling (1 (seq .l le)) (2 plus)) ev) (seq (tupling) true.)))
+(theorem max-zero (-> Nat Nat) (= (seq (tupling (1 max) (2 (seq (tupling) zero))) ev) id))
+(theorem max-comm (-> (tuple Nat Nat) Nat)
+  (= (seq (tupling (1 (seq .1 max)) (2 .2)) ev) (seq (tupling (1 (seq .2 max)) (2 .1)) ev)))
+(theorem le-max (-> (tuple Nat Nat) Bool)
+  (= (seq (tupling (1 (seq .1 le)) (2 (seq (tupling (1 (seq .1 max)) (2 .2)) ev))) ev) (seq (tupling) true.)))
+(theorem C-le-symmetric (-> (tuple Nat Nat) Bool)
+  (= (seq (tupling (1 (seq .1 le)) (2 .2)) ev) (seq (tupling (1 (seq .2 le)) (2 .1)) ev)))
+
+(def insP (in Nat) (-> (List Nat) (record (orig (List Nat)) (ins (List Nat))))
+  (fold List (cases
+    (nil (tupling (orig nil) (ins (seq (tupling (head ask) (tail nil)) cons))))
+    (cons (tupling
+      (orig (seq (tupling (head .head) (tail (seq .tail .orig))) cons))
+      (ins (seq (tupling (1 (tupling (x ask) (y .head) (ys (seq .tail .orig)) (r (seq .tail .ins))))
+                         (2 (seq (tupling (1 (seq ask le)) (2 .head)) ev)))
+                (run (cases
+                  (true (seq ask (tupling (head .x) (tail (seq (tupling (head .y) (tail .ys)) cons))) cons))
+                  (false (seq ask (tupling (head .y) (tail .r)) cons)))))))))))
+(def insert (in Nat) (-> (List Nat) (List Nat)) (seq insP .ins))
+(def isort (-> (List Nat) (List Nat))
+  (fold List (cases (nil nil) (cons (seq (tupling (1 .head) (2 .tail)) (run insert))))))
+
+(theorem insP-orig (-> (tuple Nat (List Nat)) (List Nat)) (= (seq (run insP) .orig) .2))
+(theorem length-insert (-> (tuple Nat (List Nat)) Nat) (= (seq (run insert) length) (seq .2 length succ)))
+(theorem length-isort (-> (List Nat) Nat) (= (seq isort length) length))
+(theorem sum-insert (-> (tuple Nat (List Nat)) Nat) (= (seq (run insert) sum) (seq (tupling (l .1) (r (seq .2 sum))) plus)))
+(theorem sum-isort (-> (List Nat) Nat) (= (seq isort sum) sum))
+(theorem C-isort-is-id (-> (List Nat) (List Nat)) (= isort id))
+
+; ---- 6. A definition over a sketch, used at another model. filter is defined once, over a
+; predicate p; `(at ((p q)) filter)` is filter at the model that sends p to q. Idempotence
+; needs the test's outcome twice in one branch. Over an abstract predicate nothing can be
+; sampled, so both controls go to the prover.
+
+(def and (-> (record (l Bool) (r Bool)) Bool)
+  (seq (tupling (1 .r) (2 .l)) (run (cases (true ask) (false (seq (tupling) false.))))))
+(theorem and-comm (-> (record (l Bool) (r Bool)) Bool) (= (seq (tupling (l .r) (r .l)) and) and))
+
+(sketch Pred (ob X) (ar p (-> X Bool)))
+(over Pred
+  (def filter (-> (List X) (List X))
+    (fold List (cases
+      (nil nil)
+      (cons (seq (tupling (1 id) (2 (seq .head p)))
+                 (run (cases (true (seq ask cons)) (false (seq ask .tail)))))))))
+  (theorem filter-idem (-> (List X) (List X)) (= (seq filter filter) filter))
+  (theorem filter-append (-> (record (l (List X)) (r (List X))) (List X))
+    (= (seq append filter) (seq (tupling (l (seq .l filter)) (r (seq .r filter))) append)))
+  (theorem C-filter-is-id (-> (List X) (List X)) (= filter id)))
+
+(extend Preds Pred (ar q (-> X Bool)))
+(over Preds
+  (theorem filter-and both
+    (= (seq (at ((p q)) filter) filter) (at ((p (seq (tupling (l q) (r p)) and))) filter)))
+  (theorem filter-comm (= (seq (at ((p q)) filter) filter) (seq filter (at ((p q)) filter))))
+  (theorem C-filter-absorbs (-> (List X) (List X)) (= (seq (at ((p q)) filter) filter) filter)))
+
+; ---- 7. A quotient: the integers, as pairs of naturals with (m, n) and (m+1, n+1) glued. An
+; arrow out of the colimit is a cocone, and it owes the equation of the edge: that it gives the
+; same answer after `shift`. The prover discharges each debt, and only then is the arrow usable.
+; Addition is defined on the quotient in both arguments: first at a fixed pair, in a context
+; (addP), then out of the quotient into a function space (zaddc), a debt between functions.
+
+(alias P (record (pos Nat) (neg Nat)))
+(def shift (-> P P) (tupling (pos (seq .pos succ)) (neg (seq .neg succ))))
+(dia Diff (vertex a P) (vertex b P) (edge a b id) (edge a b shift))
+(alias Z (colim Diff))
+(def zero-z (-> (record) Z) (seq (tupling (pos zero) (neg zero)) (coleg Diff b)))
+
+(def neg (-> Z Z) (mediate (cocone Diff (b (seq (tupling (pos .neg) (neg .pos)) (coleg Diff b))))))
+(def zsucc (-> Z Z) (mediate (cocone Diff (b (seq (tupling (pos (seq .pos succ)) (neg .neg)) (coleg Diff b))))))
+(def zpred (-> Z Z) (mediate (cocone Diff (b (seq (tupling (pos .pos) (neg (seq .neg succ))) (coleg Diff b))))))
+(def addP (in P) (-> Z Z)
+  (mediate (cocone Diff (b (seq (tupling (pos (seq (tupling (l .pos) (r (seq ask .pos))) plus))
+                                         (neg (seq (tupling (l .neg) (r (seq ask .neg))) plus)))
+                                (coleg Diff b))))))
+(def zaddc (-> Z (=> Z Z)) (mediate (cocone Diff (b (curry (run addP))))))
+(def zadd (-> (tuple Z Z) Z) (seq (tupling (1 (seq .1 zaddc)) (2 .2)) ev))
+
+(theorem neg-neg (-> Z Z) (= (seq neg neg) id))
+(theorem succ-pred (-> Z Z) (= (seq zsucc zpred) id))
+(theorem neg-succ (-> Z Z) (= (seq zsucc neg) (seq neg zpred)))
+(theorem diag (-> Nat Z) (= (seq (tupling (pos id) (neg id)) (coleg Diff b)) (seq (tupling) zero-z)))
+(theorem zadd-zero (-> Z Z) (= (seq (tupling (1 id) (2 (seq (tupling) zero-z))) zadd) id))
+(theorem zadd-comm (-> (tuple Z Z) Z) (= (seq (tupling (1 .2) (2 .1)) zadd) zadd))
+(theorem zadd-neg (-> Z Z) (= (seq (tupling (1 id) (2 neg)) zadd) (seq (tupling) zero-z)))
+(theorem zadd-succ (-> (tuple Z Z) Z) (= (seq (tupling (1 (seq .1 zsucc)) (2 .2)) zadd) (seq zadd zsucc)))
+
+; "The positive part" does not respect the gluing: its debt is false, it is not admitted, and the
+; statement that uses it is never given to the prover.
+(def C-pos-part (-> Z Nat) (mediate (cocone Diff (b .pos))))
+(theorem C-pos-of-zero (-> (record) Nat) (= (seq zero-z C-pos-part) zero))
+(theorem C-neg-is-id (-> Z Z) (= neg id))
+
+; ---- 8. A refinement: lists of equal length, the fibre product of two lists over their
+; lengths. An arrow into the limit is a cone, and it owes that the two lengths agree. zip is
+; total on it, and zip after unzip is the identity. A cone whose legs disagree is not admitted.
+
+(def out (X) (-> (List X) (variant (nil (record)) (cons (record (head X) (tail (List X))))))
+  (fold List (cases (nil nil.) (cons (seq (tupling (head .head) (tail (seq .tail (cases (nil nil) (cons cons))))) cons.)))))
+(theorem out-in (X) (-> (List X) (List X)) (= (seq out (cases (nil nil) (cons cons))) id))
+
+(sketch Two (ob A B))
+(over Two
+  (dia Zip (vertex l (List A)) (vertex r (List B)) (vertex n Nat) (edge l n length) (edge r n length))
+  (def unzip (-> (List (tuple A B)) (lim Zip)) (mediate (cone Zip (l (map List .1)) (r (map List .2)))))
+  (def zipF (-> (List A) (=> (List B) (List (tuple A B))))
+    (fold List (cases
+      (nil (curry (seq (tupling) nil)))
+      (cons (curry (seq (tupling (1 .1) (2 (seq .2 out)))
+        (run (cases
+          (nil (seq (tupling) nil))
+          (cons (seq (tupling (head (tupling (1 (seq ask .head)) (2 .head)))
+                              (tail (seq (tupling (1 (seq ask .tail)) (2 .tail)) ev)))
+                     cons))))))))))
+  (def zip (-> (lim Zip) (List (tuple A B))) (seq (tupling (1 (seq (leg Zip l) zipF)) (2 (leg Zip r))) ev))
+  (theorem zip-unzip (= (seq unzip zip) id))
+  (def C-unzip-drops (-> (List (tuple A B)) (lim Zip)) (mediate (cone Zip (l (map List .1)) (r (seq (tupling) nil)))))
+  (theorem C-zip-drops (= (seq C-unzip-drops zip) id)))

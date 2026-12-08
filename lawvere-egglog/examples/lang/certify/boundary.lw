@@ -1,0 +1,22 @@
+; Boundary cases of the certificates, which scripts/test-certify.sh certifies. Each
+; is true; what is tested is what its certificate states. A definition and a theorem may share a
+; name; a symbol may be spelt like a constant of the Lean library; a theorem stated before a law
+; does not have it.
+
+(sketch S (ob X)
+  (def reflexive (-> X X) id)
+  (theorem reflexive (-> X X) (= id id)))
+
+(alias Bit (variant (true (record)) (false (record))))
+(sketch Bits (ar Tru (-> (record) Bit))
+  (theorem id-after-true (-> (record) Bit) (= (seq true. id) true.)))
+
+(sketch P
+  (ob X)
+  (ar f (-> X X))
+  (theorem id-after-f (-> X X) (= (seq f id) f))
+  (law involution (-> X X) (= (seq f f) id)))
+; An arrow symbol whose encoded name holds the text of an admission's hypothesis
+; (admission-substring): its right identity rests on no admission.
+(sketch Cells (ob A) (ar cell-yp.next (-> A A))
+  (theorem right-id (-> A A) (= (seq cell-yp.next id) cell-yp.next)))

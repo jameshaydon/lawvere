@@ -1,0 +1,32 @@
+; Models whose arrows are in a context, named and written in place, and a definition in a context
+; at a model of base arrows: filter at the threshold of a context, and keepAs, in a context
+; of a boolean, at a predicate of the integers. keep-true and its control.
+(data List (X) (variant (nil (record)) (cons (record (head X) (tail (List X))))))
+(alias Bool (variant (false (record)) (true (record))))
+(sketch Pred (ob X) (ar p (-> X Bool)))
+(over Pred
+  (def filter (-> (List X) (List X))
+    (fold List (cases (nil nil)
+      (cons (seq (tupling (1 id) (2 (seq .head p))) (run (cases (true (seq ask cons)) (false (seq ask .tail))))))))))
+(def iff (-> (record (l Bool) (r Bool)) Bool) (seq (tupling (1 .r) (2 .l)) (run (cases (true ask) (false (seq ask (cases (true false.) (false true.))))))))
+(over Pred
+  ; a definition in a context: keep the elements whose predicate equals the context
+  (def keepAs (in Bool) (-> (List X) (List X))
+    (fold List (cases (nil nil)
+      (cons (seq (tupling (1 (tupling (b ask) (c id))) (2 (seq (tupling (l (seq .head p)) (r ask)) iff)))
+              (run (cases (true (seq ask .c cons)) (false (seq ask .c .tail))))))))))
+(sketch Arith (ob int) (ar zero (-> (record) int)) (ar le (-> (record (l int) (r int)) Bool)))
+(host Arith (ob int Int) (ar zero 0) (ar le Int.le))
+(model Below (in int) (-> Pred Arith) (ob X int) (ar p (seq (tupling (l id) (r ask)) le)))
+(model NonPos (-> Pred Arith) (ob X int) (ar p (seq (tupling (l id) (r (seq (tupling) zero))) le)))
+(over Arith
+  (def below (-> (record (t int) (xs (List int))) (List int)) (seq (tupling (1 .t) (2 .xs)) (run (at Below filter))))
+  (def below2 (-> (record (t int) (xs (List int))) (List int))
+    (seq (tupling (1 .t) (2 .xs)) (run (at ((X int) (p (seq (tupling (l id) (r ask)) le))) filter))))
+  (theorem below-same (= below below2))
+  (def nonpos-or-not (-> (tuple Bool (List int)) (List int)) (run (at NonPos keepAs)))
+  (theorem keep-true (-> (List int) (List int)) (= (seq (tupling (1 (seq (tupling) true.)) (2 id)) nonpos-or-not) (at NonPos filter)))
+  (theorem C-keep-false (-> (List int) (List int)) (= (seq (tupling (1 (seq (tupling) false.)) (2 id)) nonpos-or-not) (at NonPos filter)))
+  (def l153 (-> (record) (List int)) (seq (tupling (head 1) (tail (seq (tupling (head 5) (tail (seq (tupling (head 3) (tail nil)) cons))) cons))) cons)))
+(eval Arith (seq (tupling (t 3) (xs l153)) below))
+(eval Arith (seq (tupling (1 true.) (2 l153)) nonpos-or-not))

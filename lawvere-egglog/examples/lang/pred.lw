@@ -1,0 +1,10 @@
+; A carrier with a partial predecessor, typed into a variant; the domain of succ is the
+; object symbol itself.
+; The target of the injection in the law is found
+; from the other side.
+(sketch Pred
+  (ob nat)
+  (ar zero (-> (record) nat))
+  (ar succ (-> nat nat))
+  (ar pred (-> nat (variant (none (record)) (some nat))))
+  (law predSucc (= (seq succ pred) some.)))

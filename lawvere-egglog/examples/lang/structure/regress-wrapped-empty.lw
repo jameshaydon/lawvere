@@ -1,0 +1,7 @@
+; A regression test: the lines pinned under expected/ are what it checks.
+(sketch Unary (ob c x) (ar next (-> c c)) (law neutral (-> c c) (= next id)))
+(data Loop (X) (free Unary (x X)))
+(data Box () (variant (wrap (Loop (record)))))
+(alias B (variant (false (record)) (true (record))))
+(sketch Point (ar pt (-> (record) Box))
+  (theorem all-equal (-> (record) B) (= true. false.)))

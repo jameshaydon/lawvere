@@ -1,0 +1,5 @@
+; A law that concludes at the parameter sort: it equates the elements, and the free model would not
+; be free on them.
+(sketch Mon (ob c) (ob x) (ar e (-> (record) c)) (ar gen (-> x c))
+  (law collapse (-> (tuple x x) x) (= .1 .2)))
+(functor Free (-> Base Mon) (free Mon x))

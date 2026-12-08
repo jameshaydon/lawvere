@@ -1,0 +1,8 @@
+; kind-blind-symbol-home: a parent's object pick does not make a sibling's arrow pick
+; inherited: the model in place is refused by the checker.
+(alias B (variant (false (record)) (true (record))))
+(sketch Parent (ob pick))
+(extend Left Parent (ar pick (-> (record) B)))
+(extend Right Parent (ar pick (-> (record) B)))
+(over Left (def value (-> (record) B) pick))
+(over Right (def value-here (-> (record) B) (at () Left.value)))

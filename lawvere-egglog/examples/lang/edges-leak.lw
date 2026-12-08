@@ -1,0 +1,49 @@
+; Leaks (the statements named F…): false statements about a limit that has no
+; element. In an encoding by elements a case analysis keeps all its cases in one e-graph, the generic
+; element of the empty limit equates true and false in its case, and the other cases use that:
+; F1, F2, F3, F7 and F9 would be proved. With arrows that keep their sources, as in
+; this prover, none is; F5 and F6 are true, and are proved.
+
+(data N () (variant (zero (record)) (succ N)))
+(alias Bool (variant (false (record)) (true (record))))
+(data List (X) (variant (nil (record)) (cons (record (head X) (tail (List X))))))
+
+; The equaliser of true. and false.: it has no element.
+(dia Empty (vertex a (record)) (vertex b Bool) (edge a b true.) (edge a b false.))
+(alias E (lim Empty))
+
+; F1: on (lim Empty) + 1 the two differ at inr.
+(theorem C-F1-sum-leak (-> (variant (inl E) (inr (record))) Bool)
+  (= (cases (inl (leg Empty b)) (inr true.)) (cases (inl (leg Empty b)) (inr false.))))
+; F2: on List (lim Empty) the two differ at nil.
+(theorem C-F2-list-leak (-> (List E) Bool)
+  (= (fold List (cases (nil true.) (cons (seq .head (leg Empty b)))))
+     (fold List (cases (nil false.) (cons (seq .head (leg Empty b)))))))
+; F3: the split of a constant: its false part has no element; the left side is constantly true.
+(theorem C-F3-split-leak (-> N Bool)
+  (= (seq (split (from N (to Bool (seq (tupling) true.)))) (cases (false (seq (tupling) true.)) (true (seq (tupling) true.))))
+     (seq (tupling) false.)))
+; F4: the inr case of F1 alone.
+(theorem C-F4-sum-inr-alone (-> (record) Bool)
+  (= (seq inr. (cases (inl (leg Empty b)) (inr true.))) (seq inr. (cases (inl (leg Empty b)) (inr false.)))))
+; F5: the inl case of F1 alone: true.
+(theorem sum-inl-alone (-> E Bool)
+  (= (seq inl. (cases (inl (leg Empty b)) (inr true.))) (seq inl. (cases (inl (leg Empty b)) (inr false.)))))
+; F6: two arrows out of (lim Empty) are equal: true.
+(theorem empty-source (-> E Bool) (= (seq (tupling) true.) (seq (tupling) false.)))
+
+; F7, F8: the equaliser of two points pa, pb of PA with no law: it has no element unless pa = pb.
+(sketch Points (ob PA) (ar pa (-> (record) PA)) (ar pb (-> (record) PA))
+  (dia Eq (vertex u (record)) (vertex x PA) (edge u x pa) (edge u x pb)))
+(over Points
+  (theorem C-F7-points-leak (-> (variant (inl (lim Eq)) (inr (record))) PA)
+    (= (cases (inl (seq (tupling) pa)) (inr pa)) (cases (inl (seq (tupling) pa)) (inr pb))))
+  (theorem C-F8-points-alone (= pa pb)))
+
+; F9: no limit at all: c from PX with the laws c = true and c = false, which hold only if PX has no element.
+(sketch Hyp (ob PX) (ar c (-> PX Bool))
+  (law hyp-true (= c (seq (tupling) true.)))
+  (law hyp-false (= c (seq (tupling) false.))))
+(over Hyp
+  (theorem C-F9-hypothesis-leak (-> (variant (inl PX) (inr (record))) Bool)
+    (= (cases (inl c) (inr true.)) (cases (inl c) (inr false.)))))

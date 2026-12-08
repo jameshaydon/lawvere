@@ -1,0 +1,4 @@
+; A regression test: the lines pinned under expected/ are what it checks.
+(sketch uniq (ob x c) (ar mark (-> x c)) (law T (= mark mark)))
+(data T (X) (free uniq (x X)))
+(theorem fine (A) (-> A (T A)) (= T.mark T.mark))

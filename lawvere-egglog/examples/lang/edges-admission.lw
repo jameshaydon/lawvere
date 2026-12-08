@@ -1,0 +1,125 @@
+; Admission (the statements named A…): a cocone and two cones whose
+; obligations are false. Each definition is not admitted, so nothing of it reaches the prover,
+; and a statement that uses it is not run: its mediating arrow never occurs in a goal. Were
+; the bogus cocone's computation rule in the theory, true = false would follow from it,
+; and through the cone into the empty limit even without that rule
+; (A8). Last, a true cocone accepted by (admit n): what uses it is proved, and says so.
+
+(data N () (variant (zero (record)) (succ N)))
+(alias Bool (variant (false (record)) (true (record))))
+(def plusTwo (-> N N) (seq succ succ))
+(def not (-> Bool Bool) (cases (false true.) (true false.)))
+(def odd (-> N Bool) (fold N (cases (zero false.) (succ not))))
+(def isZero (-> N Bool) (fold N (cases (zero true.) (succ (seq (tupling) false.)))))
+(dia Parity (vertex a N) (vertex b N) (edge a b id) (edge a b plusTwo))
+(alias Mod2 (colim Parity))
+
+; A1: the cocone (b isZero) owes (seq plusTwo isZero) = (seq id isZero), false at zero.
+(def C-A1-bogus-cocone (-> Mod2 Bool) (mediate (cocone Parity (b isZero))))
+(theorem C-A2-dependent (-> (record) Bool) (= (seq zero (coleg Parity b) C-A1-bogus-cocone) (seq zero isZero)))
+; A2b holds of any arrow out of Mod2, and is not run either: there may be no such arrow.
+(theorem C-A2b-any-arrow (-> (record) Bool)
+  (= (seq zero plusTwo (coleg Parity b) C-A1-bogus-cocone) (seq zero (coleg Parity b) C-A1-bogus-cocone)))
+(theorem C-A3-true-false (-> (record) Bool) (= true. false.))
+
+; A4: a cone into the pullback of isZero and not, from the unit: owes (seq true. not) = (seq zero isZero).
+(dia Bad (vertex a N) (vertex b Bool) (vertex o Bool) (edge a o isZero) (edge b o not))
+(def C-A4-bogus-cone (-> (record) (lim Bad)) (mediate (cone Bad (a zero) (b true.))))
+(theorem C-A5-dependent (= (seq C-A4-bogus-cone (leg Bad a)) zero))
+(theorem C-A5b-any-arrow (= (seq C-A4-bogus-cone (leg Bad a) isZero) (seq C-A4-bogus-cone (leg Bad b) not)))
+(theorem C-A6-true-false (-> (record) Bool) (= true. false.))
+
+; A7: the equaliser of true. and false. has no element: nothing is a cone over it from the unit.
+(dia Empty (vertex a (record)) (vertex b Bool) (edge a b true.) (edge a b false.))
+(def C-A7-cone-to-empty (-> (record) (lim Empty)) (mediate (cone Empty (a id))))
+; A8: with the terms of (seq m .b) = true. present, no computation rule of m is used: not run.
+(theorem C-A8-true-false (-> (record) Bool) (= (seq C-A7-cone-to-empty (leg Empty b)) true.))
+
+; A true cocone, admitted without proof: the statement after it is proved, and lists it.
+(def isOdd (-> Mod2 Bool) (mediate (cocone Parity (b odd))))
+(admit isOdd)
+(theorem isOdd-computes (= (seq (coleg Parity b) isOdd) odd))
+
+; Through a model declared before: its image of p is the cone into the empty limit
+; that is not admitted, so a definition at the model uses it, and is not admitted either.
+(sketch S (ob X) (ar p (-> (record) X)))
+(sketch T (ob A) (dia E (vertex a (record)) (vertex b Bool) (edge a b true.) (edge a b false.))
+  (def C-A9-bad (-> (record) (lim E)) (mediate (cone E (a id)))))
+(model M (-> S T) (ob X (lim E)) (ar p C-A9-bad))
+(over T
+  (def C-A9-point (-> (record) (lim E)) (at M p))
+  (theorem C-A9-false-proof (-> A Bool) (= (seq (tupling) true.) (seq (tupling) C-A9-point (leg E b)) (seq (tupling) false.))))
+
+; At a model of a sketch with laws: the cone of witness is admitted from the law,
+; which makes X empty; at M, which sends X to an inhabited object and whose law is only tested on
+; samples (here there are none), its mediating arrow has no admission, and a use of it is not run.
+(dia E2 (vertex a (record)) (vertex b Bool) (edge a b true.) (edge a b false.))
+(sketch Empty-X (ob X) (law equal (-> X Bool) (= (seq (tupling) true.) (seq (tupling) false.)))
+  (def witness (-> X (lim E2)) (mediate (cone E2 (a (tupling))))))
+(sketch Hosted)
+(host Hosted)
+(model W (-> Empty-X Hosted) (ob X (=> Bool Bool)))
+(over Hosted
+  (theorem C-A10-false-at-model (-> (=> Bool Bool) Bool)
+    (= (seq (tupling) true.) (seq (at W witness) (leg E2 b)) (seq (tupling) false.))))
+
+; The same use, as the image of a symbol of another model: a definition at
+; that model reaches it there too, and is not admitted.
+(sketch Arrow (ob X Y) (ar p (-> X Y)))
+(model Twice (-> Arrow Hosted) (ob X (=> Bool Bool)) (ob Y (lim E2)) (ar p (at W witness)))
+(over Hosted
+  (def C-A11-lifted (-> (=> Bool Bool) (lim E2)) (at Twice p))
+  (theorem C-A11-false-abroad (-> (=> Bool Bool) Bool)
+    (= (seq (tupling) true.) (seq C-A11-lifted (leg E2 b)) (seq (tupling) false.))))
+
+; Admissions are listed by their roots: a definition accepted by (admit n),
+; what rests on it, and a theorem whose own cone is proved only from what rests on it.
+(dia E3 (vertex a (record)) (vertex b Bool) (edge a b true.) (edge a b false.))
+(def trust (-> (=> Bool Bool) (lim E3)) (mediate (cone E3 (a (tupling)))))
+(admit trust)
+(theorem indirect (-> (=> Bool Bool) Bool) (= (seq (tupling) true.) (seq trust (leg E3 b)) (seq (tupling) false.)))
+(theorem unnamed (-> (=> Bool Bool) Bool) (= (seq (tupling) true.) (seq (mediate (cone E3 (a (tupling)))) (leg E3 b)) (seq (tupling) false.)))
+(theorem later-on (-> (=> Bool Bool) Bool) (= (seq (tupling) true.) (seq (tupling) false.)))
+
+; The same law-dependent use in the context of a definition that does not read it:
+; the context is one of the definition's ends, and it is not admitted. Beside it, a
+; definition in a context of the same shape whose edge is closed, admitted.
+(sketch Boom (law boom (-> (=> Bool Bool) Bool) (= (seq (tupling) true.) (seq (tupling) false.)))
+  (def w (-> (=> Bool Bool) (lim E3)) (mediate (cone E3 (a (tupling))))))
+(model BoomAt (-> Boom Hosted))
+(over Hosted
+  (dia KB (vertex a (record)) (vertex b Bool) (edge a b (seq (curry .2) (at BoomAt w) (leg E3 b))))
+  (def C-in-context (in (lim KB)) (-> (record) (lim E3)) (mediate (cone E3 (a id))))
+  (theorem C-in-context-use (-> (tuple (lim KB) (record)) Bool) (= (seq (run C-in-context) (leg E3 b)) (seq (tupling) false.)))
+  (dia KOk (vertex a (record)) (vertex b Bool) (edge a b true.))
+  (dia Twice (vertex a Bool) (vertex b Bool) (edge a b id) (edge a b id))
+  (def in-context-ok (in (lim KOk)) (-> Bool (lim Twice)) (mediate (cone Twice (a id))))
+  (theorem in-context-ok-leg (-> (tuple (lim KOk) Bool) Bool) (= (seq (run in-context-ok) (leg Twice b)) .2)))
+
+; At a model of a sketch with laws, a definition in a context whose diagram's edge is the
+; law-dependent cone: the context is one of its ends there too, so a use of
+; it at the model is not run. Beside it, the same at a context whose edge is closed, proved.
+(sketch BoomCx (law boom (-> (=> Bool Bool) Bool) (= (seq (tupling) true.) (seq (tupling) false.)))
+  (def w (-> (=> Bool Bool) (lim E3)) (mediate (cone E3 (a (tupling)))))
+  (dia K (vertex a (record)) (vertex b Bool) (edge a b (seq (curry .2) w (leg E3 b))))
+  (def g (in (lim K)) (-> (record) (record)) id)
+  (dia KOk (vertex a (record)) (vertex b Bool) (edge a b true.))
+  (def g-ok (in (lim KOk)) (-> (record) (record)) id))
+(model BoomCxAt (-> BoomCx Hosted))
+(over Hosted
+  (theorem C-ctx-at-model (= (seq (run (at BoomCxAt g)) (tupling) (to Bool true.)) (seq (run (at BoomCxAt g)) (tupling) (to Bool false.))))
+  (theorem ctx-at-model-ok (-> (tuple (lim KOk) (record)) Bool) (= (seq (run (at BoomCxAt g-ok)) (tupling) true.) (seq (tupling) true.))))
+
+; At a model of a sketch with laws, a definition that uses an owing definition of a free sketch:
+; what that one owes is proved from no law, so it holds at every model, and
+; the use is run and proved; its false neighbour is not.
+(sketch FreeQ (ob Y) (ar q (-> Y Y))
+  (dia QQ (vertex a Y) (vertex b Y) (edge a b q) (edge a b q))
+  (def fq (-> Y (lim QQ)) (mediate (cone QQ (a id))))
+  (def fq-b (-> Y Y) (seq fq (leg QQ b))))
+(sketch LawQ (ob X) (ar p (-> X X)) (law l (-> X X) (= (seq p p) id))
+  (def k (-> X X) (at ((Y X) (q p)) FreeQ.fq-b)))
+(model LawQAt (-> LawQ Hosted) (ob X Bool) (ar p (cases (false true.) (true false.))))
+(over Hosted
+  (theorem k-ok (-> Bool Bool) (= (at LawQAt k) (cases (false true.) (true false.))))
+  (theorem C-k (-> Bool Bool) (= (at LawQAt k) id)))

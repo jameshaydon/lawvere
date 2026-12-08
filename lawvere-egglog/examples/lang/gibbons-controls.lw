@@ -1,0 +1,140 @@
+; Controls for gibbons.lw, in source:
+; each a statement that must not be proved. An induction step without its
+; hypothesis is written as the statement at a constructor applied to symbols of a sketch with an
+; opaque stage and nothing about them; a withheld lemma by stating the theorem before the lemma;
+; false statements failing at nil or at cons. The program is gibbons.lw's.
+(data List (X) (variant (nil (record)) (cons (record (head X) (tail (List X))))))
+(data Tree (Y) (variant (leaf Y) (node (List (Tree Y)))))
+(alias Bool (variant (false (record)) (true (record))))
+
+(def and (-> (record (l Bool) (r Bool)) Bool)
+  (seq (tupling (1 .r) (2 .l)) (run (cases (true ask) (false (seq (tupling) false.))))))
+
+(def append (X) (-> (record (l (List X)) (r (List X))) (List X))
+  (seq (tupling (1 .r) (2 .l)) (run (fold List (cases (nil ask) (cons cons))))))
+
+(def concat (X) (-> (List (List X)) (List X))
+  (fold List (cases (nil nil) (cons (seq (tupling (l .head) (r .tail)) append)))))
+
+(theorem append-nil (X) (= (seq (tupling (l id) (r (seq (tupling) nil))) append) (from (List X) id)))
+(theorem append-assoc both (X)
+  (-> (record (l (record (l (List X)) (r (List X)))) (r (List X))) (List X))
+  (= (seq (tupling (l (seq .l append)) (r .r)) append)
+     (seq (tupling (l (seq .l .l)) (r (seq (tupling (l (seq .l .r)) (r .r)) append))) append)))
+
+; filter over the sketch of a predicate, and the four filter lemmas.
+(sketch Pred (ob X) (ar p (-> X Bool)))
+(over Pred
+  (def filter (-> (List X) (List X))
+    (fold List (cases
+      (nil nil)
+      (cons (seq (tupling (1 id) (2 (seq .head p)))
+                 (run (cases (true (seq ask cons)) (false (seq ask .tail))))))))))
+
+(extend Preds Pred (ar q (-> X Bool)))
+(over Preds
+  (theorem filter-and both (= (seq (at ((p q)) filter) filter) (at ((p (seq (tupling (l q) (r p)) and))) filter))))
+(theorem and-comm (= (seq (tupling (l .r) (r .l)) and) and))
+(over Preds
+  (theorem filter-comm (= (seq (at ((p q)) filter) filter) (seq filter (at ((p q)) filter)))))
+; c-l3-noih: the cons step of filter-append, at symbols h0 and t0 of a stage, without its
+; hypothesis (and with filter-append not yet proved).
+(extend ListStep Pred (ob G) (ar h0 (-> G X)) (ar t0 (-> G (List X))))
+(over ListStep
+  (theorem C-l3-cons-no-hypothesis (-> (record (l G) (r (List X))) (List X))
+    (= (seq (tupling (l (seq .l (tupling (head h0) (tail t0)) cons)) (r .r)) append filter)
+       (seq (tupling (l (seq .l (tupling (head h0) (tail t0)) cons)) (r .r)) (tupling (l (seq .l filter)) (r (seq .r filter))) append))))
+
+(over Pred
+  (theorem filter-append both
+    (= (seq append filter) (seq (tupling (l (seq .l filter)) (r (seq .r filter))) append)))
+  (theorem filter-concat both (= (seq concat filter) (seq (map List filter) concat))))
+
+; The discriminators: a field of each item at each d, the range of the field, its equality.
+(sketch Fields (ob A B D)
+  (ar field (-> (record (d D) (a A)) B))
+  (ar rng (-> (record) (List B)))
+  (ar eq (-> (record (l B) (r B)) Bool)))
+
+(over Fields
+  (alias L (List A))
+  ; The bucket of b at d: filter at the predicate "the field at d equals b", in that context.
+  (def bucket (in (record (d D) (b B))) (-> L L)
+    (at ((X A) (p (seq (tupling (l (seq (tupling (d (seq ask .d)) (a id)) field)) (r (seq ask .b))) eq))) filter))
+  ; The buckets of a list at d, one for each b of the range, in order.
+  (def ptn (-> (record (d D) (xs L)) (List L))
+    (seq (tupling (1 id) (2 (seq (tupling) rng)))
+      (run (map List (seq (tupling (1 (tupling (d (seq ask .d)) (b id))) (2 (seq ask .xs))) (run bucket))))))
+  ; Tree sort partitions by the first field and sorts each bucket by the others.
+  (def treesort (-> (List D) (=> L L))
+    (fold List (cases
+      (nil (curry .2))
+      (cons (curry (seq (tupling (1 (seq .1 .tail)) (2 id))
+        (run (seq (tupling (d (seq .1 .head)) (xs .2)) ptn (map List (seq (tupling (1 ask) (2 id)) ev)) concat))))))))
+  ; Radix sort sorts by the other fields, then partitions by the first.
+  (def radixsort (-> (List D) (=> L L))
+    (fold List (cases
+      (nil (curry .2))
+      (cons (curry (seq (tupling (d (seq .1 .head)) (xs (seq (tupling (1 (seq .1 .tail)) (2 .2)) ev))) ptn concat))))))
+  ; The paper's intermediate tree: built by the same fold, ending in node; flattened by a fold.
+  (def mktree (-> (List D) (=> L (Tree L)))
+    (fold List (cases
+      (nil (curry (seq .2 leaf)))
+      (cons (curry (seq (tupling (1 (seq .1 .tail)) (2 id))
+        (run (seq (tupling (d (seq .1 .head)) (xs .2)) ptn (map List (seq (tupling (1 ask) (2 id)) ev)) node))))))))
+  (def flatten (-> (Tree L) L) (fold Tree (cases (leaf id) (node concat)))))
+
+; Symbols of a stage for the steps over the list of fields.
+(extend ConsStep Fields (ob G) (ar p (-> A Bool)) (ar d0 (-> G D)) (ar t0 (-> G (List D))))
+
+(over ConsStep
+  ; c-l9-noih: the cons step of ts-filter without its hypothesis (ts-filter not yet stated).
+  (theorem C-ts-filter-cons-no-hypothesis (-> (tuple G L) L)
+    (= (seq (tupling (1 (seq .1 (tupling (head d0) (tail t0)) cons)) (2 .2))
+            (tupling (1 (seq .1 treesort)) (2 (seq .2 (at ((X A) (p p)) filter)))) ev)
+       (seq (tupling (1 (seq .1 (tupling (head d0) (tail t0)) cons)) (2 .2))
+            (tupling (1 (seq .1 treesort)) (2 .2)) ev (at ((X A) (p p)) filter)))))
+
+; The theorem with the user's lemma withheld: true, and not to be proved without it.
+(over Fields
+  (theorem C-gibbons-without-ts-filter (= treesort radixsort)))
+
+(extend Sorting Fields (ar p (-> A Bool)))
+(over Sorting
+  (theorem ts-filter (-> (tuple (List D) L) L)
+    (= (seq (tupling (1 (seq .1 treesort)) (2 (seq .2 (at ((X A) (p p)) filter)))) ev)
+       (seq (tupling (1 (seq .1 treesort)) (2 .2)) ev (at ((X A) (p p)) filter)))))
+
+(over ConsStep
+  ; c-t-noih: the cons step of the theorem without its hypothesis, ts-filter proved.
+  (theorem C-gibbons-cons-no-hypothesis (-> (tuple G L) L)
+    (= (seq (tupling (1 (seq .1 (tupling (head d0) (tail t0)) cons)) (2 .2)) (tupling (1 (seq .1 treesort)) (2 .2)) ev)
+       (seq (tupling (1 (seq .1 (tupling (head d0) (tail t0)) cons)) (2 .2)) (tupling (1 (seq .1 radixsort)) (2 .2)) ev))))
+
+(over Fields (theorem gibbons (= treesort radixsort)))
+
+; False statements, with everything above proved.
+(over Sorting
+  ; c-l9-false-nil, c-ts-is-radix-wrong: filtering the items before tree sort is not tree sort.
+  (theorem C-ts-filter-is-ts (-> (tuple (List D) L) L)
+    (= (seq (tupling (1 (seq .1 treesort)) (2 (seq .2 (at ((X A) (p p)) filter)))) ev)
+       (seq (tupling (1 (seq .1 treesort)) (2 .2)) ev))))
+(over Fields
+  ; c-t-false: tree sort is not the identity, nor radix sort.
+  (theorem C-treesort-is-id (= treesort (curry .2)))
+  (theorem C-radixsort-is-id (= radixsort (curry .2)))
+  ; partition then concatenate is not the identity: the range may miss or repeat a value.
+  (theorem C-ptn-concat-is-id (= (seq ptn concat) .xs))
+  ; c11, c12: radix sort with its recursive pass dropped, or with its passes
+  ; in the other order, is not tree sort.
+  (def radix-dropped (-> (List D) (=> L L))
+    (fold List (cases (nil (curry .2)) (cons (curry (seq (tupling (d (seq .1 .head)) (xs .2)) ptn concat))))))
+  (def radix-other-order (-> (List D) (=> L L))
+    (fold List (cases
+      (nil (curry .2))
+      (cons (curry (seq (tupling (1 (seq .1 .tail)) (2 (seq (tupling (d (seq .1 .head)) (xs .2)) ptn concat))) ev))))))
+  (theorem C11-radix-pass-dropped (= treesort radix-dropped))
+  (theorem C12-radix-other-order (= treesort radix-other-order))
+  ; flatten after building the tree at the empty list of fields is not tree sort at one field.
+  (theorem C-build-flatten-wrong
+    (= (curry (seq (tupling (1 (seq .1 mktree)) (2 .2)) ev flatten)) (curry .2))))

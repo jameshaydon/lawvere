@@ -1,0 +1,12 @@
+; A regression test: the lines pinned under expected/ are what it checks.
+(alias B (variant (false (record)) (true (record))))
+(sketch Unary (ob c x) (ar next (-> c c)) (law neutral (-> c c) (= next id)))
+(data Loop (X) (free Unary (x X)))
+(model Bit (-> Unary Unary) (ob c B) (ar next id))
+(def bit (X) (-> (Loop X) B) (at (Loop X) (fold Loop Bit)))
+(theorem yes (X) (-> (Loop X) B) (= bit (seq (tupling) true.)))
+(theorem no (X) (-> (Loop X) B) (= bit (seq (tupling) false.)))
+(theorem unique (X) (-> (Loop X) B) (= (seq (tupling) true.) bit (seq (tupling) false.)))
+(sketch Point (ar pt (-> (record) (Loop (record))))
+  (theorem via-pt (-> (record) B) (= true. (seq pt bit) false.))
+  (theorem all-equal (-> (record) B) (= true. false.)))

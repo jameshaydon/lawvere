@@ -1,0 +1,42 @@
+; The integers under addition as a model of Monoid, and a wrong model,
+; whose unit laws fail on samples.
+; The values are pinned in LawvereNext/Lang/EvalTests.lean.
+
+(sketch Arith
+  (ob int)
+  (ar zero (-> (record) int))
+  (ar one (-> (record) int))
+  (ar add (-> (record (l int) (r int)) int))
+  (ar le (-> (record (l int) (r int)) (variant (false (record)) (true (record)))))
+  (def succ (-> int int) (seq (tupling (l id) (r (seq (tupling) one))) add)))
+
+(host Arith (ob int Int) (ar zero 0) (ar one 1) (ar add Int.add) (ar le Int.le))
+
+(sketch Monoid
+  (ob carrier)
+  (ar one (-> (record) carrier))
+  (ar mul (-> (record (l carrier) (r carrier)) carrier))
+  (law assoc (-> (record (x carrier) (y carrier) (z carrier)) carrier)
+    (= (seq (tupling (l (seq (tupling (l .x) (r .y)) mul)) (r .z)) mul)
+       (seq (tupling (l .x) (r (seq (tupling (l .y) (r .z)) mul))) mul)))
+  (law unitL (= (seq (tupling (l (seq (tupling) one)) (r id)) mul) id))
+  (law unitR (= (seq (tupling (r (seq (tupling) one)) (l id)) mul) id)))
+
+(over Monoid
+  (def double (-> carrier carrier) (seq (tupling (l id) (r id)) mul))
+  (def cube (-> (record (x carrier)) carrier)
+    (seq (tupling (l (seq (tupling (l .x) (r .x)) mul)) (r .x)) mul)))
+
+(model IntAdd (-> Monoid Arith) (ob carrier int) (ar one zero) (ar mul add))
+(model Wrong  (-> Monoid Arith) (ob carrier int) (ar one one)  (ar mul add))
+
+(eval Arith (seq (tupling (l 3) (r 4)) (at IntAdd mul)))    ; monoid-mul
+(eval Arith (seq 5 (at IntAdd double)))                  ; monoid-double
+(eval Arith (seq (tupling (x 5)) (at IntAdd cube)))         ; monoid-cube
+
+(test IntAdd assoc (tupling (x 1) (y 2) (z 3)))
+(test IntAdd unitL 5)
+(test IntAdd unitR 5)
+(test Wrong assoc (tupling (x 1) (y 2) (z 3)))
+(test Wrong unitL 5)
+(test Wrong unitR 5)

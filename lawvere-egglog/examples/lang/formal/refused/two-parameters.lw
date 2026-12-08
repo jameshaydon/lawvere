@@ -1,0 +1,3 @@
+; A free functor along one of two parameter sorts: refused, its sketch has two.
+(sketch Pairs (ob a) (ob b) (ob c) (ar pair (-> (tuple a b) c)))
+(functor Free (-> Base Pairs) (free Pairs a))

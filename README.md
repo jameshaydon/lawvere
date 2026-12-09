@@ -24,7 +24,7 @@ _Very work-in-progress_
 
 The Lawvere language (and the executable `bill`) is named after [William Lawvere](https://en.wikipedia.org/wiki/William_Lawvere).
 
-An experiment for a new version of the language, in which equations between arrows are proved by [egglog](https://github.com/egraphs-good/egglog), is in [lawvere-egglog/](lawvere-egglog/).
+**New experiment.** In [lawvere-egglog/](lawvere-egglog/), a new version of Lawvere proves properties of programs mostly automatically, through an [egglog](https://github.com/egraphs-good/egglog) backend. A property is stated as an equation between two arrows, and the prover searches for its proof: for example, that a point-free radix sort is equal to tree sort, or that reversing a list twice is the identity.
 
 ## Tutorial
 
